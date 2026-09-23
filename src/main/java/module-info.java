@@ -12,28 +12,12 @@ module com.guicedee.activitymaster.cerialmaster {
   exports com.guicedee.activitymaster.cerialmaster;
   exports com.guicedee.activitymaster.cerialmaster.rest;
 
-  requires org.apache.logging.log4j.core;
-  requires org.apache.logging.log4j;
-  requires com.google.guice;
-  requires transitive com.guicedee.persistence;
 
-  requires transitive com.guicedee.activitymaster.fsdm.client;
   requires transitive com.guicedee.activitymaster.fsdm;
-  requires com.entityassist;
   requires static lombok;
   requires com.guicedee.activitymaster.cerialmaster.client;
-  requires com.guicedee.cerial;
-  requires io.vertx.core;
   requires com.guicedee.rest.client;
 
-  requires com.guicedee.rest;
-  requires com.guicedee.vertx;
-  requires com.guicedee.vertx.graphql;
-  requires com.graphqljava;
-  requires jakarta.ws.rs;
-  requires tools.jackson.databind;
-  requires io.smallrye.mutiny;
-  requires org.hibernate.reactive;
 
   provides IGuiceModule with CerialMasterModule;
   provides IMasterSystem with CerialMasterSystem;
