@@ -1,5 +1,7 @@
 package com.guicedee.activitymaster.cerialmaster.test;
 
+import com.guicedee.activitymaster.fsdm.db.FsdmSchema;
+
 import com.guicedee.activitymaster.fsdm.db.ActivityMasterDBModule;
 import com.guicedee.client.services.lifecycle.IGuiceModule;
 import com.guicedee.persistence.ConnectionBaseInfo;
@@ -8,12 +10,14 @@ import com.guicedee.persistence.annotations.EntityManager;
 import com.guicedee.persistence.implementations.postgres.PostgresConnectionBaseInfo;
 import jakarta.validation.constraints.NotNull;
 import org.hibernate.jpa.boot.spi.PersistenceUnitDescriptor;
-import org.testcontainers.containers.Container;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.utility.MountableFile;
 
-import java.nio.file.Path;
-import java.nio.file.Paths;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.images.builder.Transferable;
+
+
+
+
+import java.nio.charset.StandardCharsets;
 import java.util.Properties;
 
 @EntityManager(value = "ActivityMaster-Test", defaultEm = true)
@@ -29,60 +33,15 @@ public class PostgreSQLTestDBModule
     static {
         postgresContainer.start();
         try {
-            // Copy and execute postgres_fsdm.sql
-            Path fsdmSqlPath = Paths.get("src/test/resources/postgres_fsdm.sql");
-
-            postgresContainer.copyFileToContainer(
-                    MountableFile.forHostPath(fsdmSqlPath),
-                    "/docker-entrypoint-initdb.d/init_fsdm.sql"
-            );
-
-            postgresContainer.copyFileToContainer(
-                    MountableFile.forHostPath(fsdmSqlPath),
-                    "/tmp/init_fsdm.sql"
-            );
-
-            Container.ExecResult fsdmResult = postgresContainer.execInContainer(
-                    "psql",
-                    "-U", postgresContainer.getUsername(),
-                    "-d", postgresContainer.getDatabaseName(),
-                    "-f", "/tmp/init_fsdm.sql"
-            );
-
-            if (fsdmResult.getExitCode() != 0) {
-                System.err.println("STDERR: " + fsdmResult.getStderr());
-                throw new RuntimeException("psql fsdm script execution failed: " + fsdmResult.getStderr());
-            }
-
-            System.out.println("✅ DB FSDM Script Executed Successfully:\n" + fsdmResult.getStdout());
-
-            // Copy and execute postgres_structure.sql
-            Path structureSqlPath = Paths.get("src/test/resources/postgres_structure.sql");
-
-            postgresContainer.copyFileToContainer(
-                    MountableFile.forHostPath(structureSqlPath),
-                    "/docker-entrypoint-initdb.d/init_structure.sql"
-            );
-
-            postgresContainer.copyFileToContainer(
-                    MountableFile.forHostPath(structureSqlPath),
-                    "/tmp/init_structure.sql"
-            );
-
-            Container.ExecResult structureResult = postgresContainer.execInContainer(
-                    "psql",
-                    "-U", postgresContainer.getUsername(),
-                    "-d", postgresContainer.getDatabaseName(),
-                    "-f", "/tmp/init_structure.sql"
-            );
-
-            if (structureResult.getExitCode() != 0) {
-                System.err.println("STDERR: " + structureResult.getStderr());
-                throw new RuntimeException("psql structure script execution failed: " + structureResult.getStderr());
-            }
-
-            System.out.println("✅ DB Structure Script Executed Successfully:\n" + structureResult.getStdout());
-
+            FsdmSchema.forEachScript((script, sql) -> {
+                postgresContainer.copyFileToContainer(Transferable.of(sql.getBytes(StandardCharsets.UTF_8)),
+                        "/tmp/" + script);
+                var scriptResult = postgresContainer.execInContainer("psql", "-v", "ON_ERROR_STOP=1",
+                        "-U", postgresContainer.getUsername(), "-d", postgresContainer.getDatabaseName(), "-f", "/tmp/" + script);
+                if (scriptResult.getExitCode() != 0) {
+                    throw new IllegalStateException("psql failed on " + script + ": " + scriptResult.getStderr());
+                }
+            });
         } catch (Exception e) {
             throw new RuntimeException("Failed to execute SQL initialization scripts", e);
         }
