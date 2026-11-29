@@ -36,7 +36,9 @@ public class TimedComPortSenderOffsetDateTimeTest {
             assertNotNull(snap.estimatedFinishedAt, "Expected estimatedFinishedAt OffsetDateTime when ms present");
         }
         if (snap.originallyEstimatedFinishedAtEpochMs != null) {
-            assertNotNull(snap.originallyEstimatedFinishedAt, "Expected originallyEstimatedFinishedAt OffsetDateTime when ms present");
+            assertNotNull(
+                    snap.originallyEstimatedFinishedAt,
+                    "Expected originallyEstimatedFinishedAt OffsetDateTime when ms present");
         }
 
         // Completed message should also include ODT fields corresponding to ms
@@ -47,7 +49,8 @@ public class TimedComPortSenderOffsetDateTimeTest {
                 if (ms.getStartedAtEpochMs() != null) assertNotNull(ms.getStartedAt());
                 if (ms.getFinishedAtEpochMs() != null) assertNotNull(ms.getFinishedAt());
                 if (ms.getEstimatedFinishedAtEpochMs() != null) assertNotNull(ms.getEstimatedFinishedAt());
-                if (ms.getOriginallyEstimatedFinishedAtEpochMs() != null) assertNotNull(ms.getOriginallyEstimatedFinishedAt());
+                if (ms.getOriginallyEstimatedFinishedAtEpochMs() != null)
+                    assertNotNull(ms.getOriginallyEstimatedFinishedAt());
             }
         }
         assertTrue(foundAny, "Expected to find completed message stats for the test id");

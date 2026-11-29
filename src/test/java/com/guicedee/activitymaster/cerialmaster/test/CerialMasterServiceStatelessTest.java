@@ -76,18 +76,23 @@ public class CerialMasterServiceStatelessTest {
     // ---------------------------------------------------------------------------------------------
 
     private void bootstrapEnterprise() {
-        sessionFactory.withStatelessSession(session -> session.withTransaction(tx -> {
-            IEnterpriseService<?> es = IGuiceContext.get(IEnterpriseService.class);
-            return es.getEnterprise(session, ENTERPRISE)
-                    .onFailure().recoverWithUni(t -> {
-                        var ent = es.get();
-                        ent.setName(ENTERPRISE);
-                        ent.setDescription("Cerial stateless test enterprise");
-                        return es.createNewEnterprise(session, ent)
-                                .chain(e -> es.startNewEnterprise(session, ENTERPRISE, "admin", "adminadmin!@"));
-                    })
-                    .replaceWith(Uni.createFrom().voidItem());
-        })).await().atMost(Duration.ofMinutes(3));
+        sessionFactory
+                .withStatelessSession(session -> session.withTransaction(tx -> {
+                    IEnterpriseService<?> es = IGuiceContext.get(IEnterpriseService.class);
+                    return es.getEnterprise(session, ENTERPRISE)
+                            .onFailure()
+                            .recoverWithUni(t -> {
+                                var ent = es.get();
+                                ent.setName(ENTERPRISE);
+                                ent.setDescription("Cerial stateless test enterprise");
+                                return es.createNewEnterprise(session, ent)
+                                        .chain(e ->
+                                                es.startNewEnterprise(session, ENTERPRISE, "admin", "adminadmin!@"));
+                            })
+                            .replaceWith(Uni.createFrom().voidItem());
+                }))
+                .await()
+                .atMost(Duration.ofMinutes(3));
     }
 
     /**
@@ -96,23 +101,64 @@ public class CerialMasterServiceStatelessTest {
      */
     private void seedTestComPort() {
         SessionUtils.withActivityMaster(ENTERPRISE, SYSTEM, tuple -> {
-            Mutiny.StatelessSession session = tuple.getItem1();
-            ISystems<?, ?> system = tuple.getItem3();
-            UUID token = tuple.getItem4()[0];
-            IResourceItemService<?> ris = IGuiceContext.get(IResourceItemService.class);
-            return ris.create(session, CerialResourceItemTypes.SerialConnectionPort.toString(),
-                            String.valueOf(COM_PORT), system, token)
-                    .chain(item ->
-                            item.addClassification(session, CerialMasterClassifications.ComPortNumber.toString(), String.valueOf(COM_PORT), system, token)
-                            .chain(() -> item.addClassification(session, CerialMasterClassifications.ComPortDeviceType.toString(), "Device", system, token))
-                            .chain(() -> item.addClassification(session, CerialMasterClassifications.ComPortStatus.toString(), "Open", system, token))
-                            .chain(() -> item.addClassification(session, CerialMasterClassifications.BaudRate.toString(), "9600", system, token))
-                            .chain(() -> item.addClassification(session, CerialMasterClassifications.BufferSize.toString(), "4096", system, token))
-                            .chain(() -> item.addClassification(session, CerialMasterClassifications.DataBits.toString(), "8", system, token))
-                            .chain(() -> item.addClassification(session, CerialMasterClassifications.StopBits.toString(), "1", system, token))
-                            .chain(() -> item.addClassification(session, CerialMasterClassifications.Parity.toString(), "0", system, token))
-                            .replaceWith(item));
-        }).await().atMost(Duration.ofMinutes(2));
+                    Mutiny.StatelessSession session = tuple.getItem1();
+                    ISystems<?, ?> system = tuple.getItem3();
+                    UUID token = tuple.getItem4()[0];
+                    IResourceItemService<?> ris = IGuiceContext.get(IResourceItemService.class);
+                    return ris.create(
+                                    session,
+                                    CerialResourceItemTypes.SerialConnectionPort.toString(),
+                                    String.valueOf(COM_PORT),
+                                    system,
+                                    token)
+                            .chain(item -> item.addClassification(
+                                            session,
+                                            CerialMasterClassifications.ComPortNumber.toString(),
+                                            String.valueOf(COM_PORT),
+                                            system,
+                                            token)
+                                    .chain(() -> item.addClassification(
+                                            session,
+                                            CerialMasterClassifications.ComPortDeviceType.toString(),
+                                            "Device",
+                                            system,
+                                            token))
+                                    .chain(() -> item.addClassification(
+                                            session,
+                                            CerialMasterClassifications.ComPortStatus.toString(),
+                                            "Open",
+                                            system,
+                                            token))
+                                    .chain(() -> item.addClassification(
+                                            session,
+                                            CerialMasterClassifications.BaudRate.toString(),
+                                            "9600",
+                                            system,
+                                            token))
+                                    .chain(() -> item.addClassification(
+                                            session,
+                                            CerialMasterClassifications.BufferSize.toString(),
+                                            "4096",
+                                            system,
+                                            token))
+                                    .chain(() -> item.addClassification(
+                                            session,
+                                            CerialMasterClassifications.DataBits.toString(),
+                                            "8",
+                                            system,
+                                            token))
+                                    .chain(() -> item.addClassification(
+                                            session,
+                                            CerialMasterClassifications.StopBits.toString(),
+                                            "1",
+                                            system,
+                                            token))
+                                    .chain(() -> item.addClassification(
+                                            session, CerialMasterClassifications.Parity.toString(), "0", system, token))
+                                    .replaceWith(item));
+                })
+                .await()
+                .atMost(Duration.ofMinutes(2));
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -123,11 +169,13 @@ public class CerialMasterServiceStatelessTest {
     @Order(1)
     public void findComPortDetailed_stateless_hydratesAllFieldsFromWarehouse() {
         CerialComPort result = SessionUtils.<CerialComPort>withActivityMasterStateless(ENTERPRISE, SYSTEM, tuple -> {
-            Mutiny.StatelessSession session = tuple.getItem1();
-            ISystems<?, ?> system = tuple.getItem3();
-            UUID[] token = tuple.getItem4();
-            return service.findComPortDetailed(session, COM_PORT, system, token);
-        }).await().atMost(Duration.ofMinutes(2));
+                    Mutiny.StatelessSession session = tuple.getItem1();
+                    ISystems<?, ?> system = tuple.getItem3();
+                    UUID[] token = tuple.getItem4();
+                    return service.findComPortDetailed(session, COM_PORT, system, token);
+                })
+                .await()
+                .atMost(Duration.ofMinutes(2));
 
         assertNotNull(result, "findComPortDetailed(StatelessSession) must return a hydrated DTO");
         assertNotNull(result.getResourceItemId(), "resourceItemId must be populated from the warehouse row");
@@ -144,16 +192,20 @@ public class CerialMasterServiceStatelessTest {
     @Test
     @Order(2)
     public void listComPortsDetailed_stateless_containsSeededPort() {
-        List<CerialComPort> result = SessionUtils.<List<CerialComPort>>withActivityMasterStateless(ENTERPRISE, SYSTEM, tuple -> {
-            Mutiny.StatelessSession session = tuple.getItem1();
-            ISystems<?, ?> system = tuple.getItem3();
-            UUID[] token = tuple.getItem4();
-            return service.listComPortsDetailed(session, system, token);
-        }).await().atMost(Duration.ofMinutes(2));
+        List<CerialComPort> result = SessionUtils.<List<CerialComPort>>withActivityMasterStateless(
+                        ENTERPRISE, SYSTEM, tuple -> {
+                            Mutiny.StatelessSession session = tuple.getItem1();
+                            ISystems<?, ?> system = tuple.getItem3();
+                            UUID[] token = tuple.getItem4();
+                            return service.listComPortsDetailed(session, system, token);
+                        })
+                .await()
+                .atMost(Duration.ofMinutes(2));
 
         assertNotNull(result, "listComPortsDetailed(StatelessSession) must return a non-null list");
         assertFalse(result.isEmpty(), "At least the seeded COM port must be present");
-        assertTrue(result.stream().anyMatch(p -> p.getComPort() != null && p.getComPort() == COM_PORT),
+        assertTrue(
+                result.stream().anyMatch(p -> p.getComPort() != null && p.getComPort() == COM_PORT),
                 "Seeded COM port " + COM_PORT + " must appear in the hydrated list");
     }
 
@@ -166,14 +218,17 @@ public class CerialMasterServiceStatelessTest {
     public void listRegisteredComPorts_stateless_delegatesToRESTPath() {
         // REST-based: session is not used internally. Verify the call reaches the REST layer.
         IEnterpriseService<?> enterpriseService = IGuiceContext.get(IEnterpriseService.class);
-        List<String> result = sessionFactory.<List<String>>withStatelessTransaction(session ->
-                enterpriseService.getEnterprise(session, ENTERPRISE)
+        List<String> result = sessionFactory
+                .<List<String>>withStatelessTransaction(session -> enterpriseService
+                        .getEnterprise(session, ENTERPRISE)
                         .chain(ent -> service.listRegisteredComPorts(session, (IEnterprise<?, ?>) ent))
-                        .onFailure().recoverWithUni((Throwable t) -> {
+                        .onFailure()
+                        .recoverWithUni((Throwable t) -> {
                             log.warn("REST not reachable in test environment (expected): {}", t.getMessage());
                             return Uni.createFrom().<List<String>>item(List.of());
-                        })
-        ).await().atMost(Duration.ofMinutes(2));
+                        }))
+                .await()
+                .atMost(Duration.ofMinutes(2));
 
         assertNotNull(result, "listRegisteredComPorts(StatelessSession) must not return null");
     }
@@ -182,14 +237,17 @@ public class CerialMasterServiceStatelessTest {
     @Order(4)
     public void listAvailableComPorts_stateless_delegatesToRESTPath() {
         IEnterpriseService<?> enterpriseService = IGuiceContext.get(IEnterpriseService.class);
-        List<String> result = sessionFactory.<List<String>>withStatelessTransaction(session ->
-                enterpriseService.getEnterprise(session, ENTERPRISE)
+        List<String> result = sessionFactory
+                .<List<String>>withStatelessTransaction(session -> enterpriseService
+                        .getEnterprise(session, ENTERPRISE)
                         .chain(ent -> service.listAvailableComPorts(session, (IEnterprise<?, ?>) ent))
-                        .onFailure().recoverWithUni((Throwable t) -> {
+                        .onFailure()
+                        .recoverWithUni((Throwable t) -> {
                             log.warn("REST not reachable in test environment (expected): {}", t.getMessage());
                             return Uni.createFrom().<List<String>>item(List.of());
-                        })
-        ).await().atMost(Duration.ofMinutes(2));
+                        }))
+                .await()
+                .atMost(Duration.ofMinutes(2));
 
         assertNotNull(result, "listAvailableComPorts(StatelessSession) must not return null");
     }
@@ -198,16 +256,22 @@ public class CerialMasterServiceStatelessTest {
     @Order(5)
     public void findComPortConnection_stateless_delegatesToRESTPath() {
         ComPortConnection<?> conn = new ComPortConnection<>(COM_PORT, ComPortType.Device);
-        ComPortConnection<?> result = SessionUtils.<ComPortConnection<?>>withActivityMasterStateless(ENTERPRISE, SYSTEM, tuple -> {
-            Mutiny.StatelessSession session = tuple.getItem1();
-            ISystems<?, ?> system = tuple.getItem3();
-            UUID[] token = tuple.getItem4();
-            return service.findComPortConnection(session, conn, system, token)
-                    .onFailure().recoverWithUni(t -> {
-                        log.warn("REST not reachable in test environment (expected): {}", t.getMessage());
-                        return Uni.createFrom().item(conn);
-                    });
-        }).await().atMost(Duration.ofMinutes(2));
+        ComPortConnection<?> result = SessionUtils.<ComPortConnection<?>>withActivityMasterStateless(
+                        ENTERPRISE, SYSTEM, tuple -> {
+                            Mutiny.StatelessSession session = tuple.getItem1();
+                            ISystems<?, ?> system = tuple.getItem3();
+                            UUID[] token = tuple.getItem4();
+                            return service.findComPortConnection(session, conn, system, token)
+                                    .onFailure()
+                                    .recoverWithUni(t -> {
+                                        log.warn(
+                                                "REST not reachable in test environment (expected): {}",
+                                                t.getMessage());
+                                        return Uni.createFrom().item(conn);
+                                    });
+                        })
+                .await()
+                .atMost(Duration.ofMinutes(2));
 
         assertNotNull(result, "findComPortConnection(StatelessSession) must not return null");
     }
@@ -217,16 +281,22 @@ public class CerialMasterServiceStatelessTest {
     public void updateStatus_stateless_delegatesToRESTPath() {
         ComPortConnection<?> conn = new ComPortConnection<>(COM_PORT, ComPortType.Device);
         conn.setComPortStatus(com.guicedee.cerial.enumerations.ComPortStatus.Silent, true);
-        ComPortConnection<?> result = SessionUtils.<ComPortConnection<?>>withActivityMasterStateless(ENTERPRISE, SYSTEM, tuple -> {
-            Mutiny.StatelessSession session = tuple.getItem1();
-            ISystems<?, ?> system = tuple.getItem3();
-            UUID[] token = tuple.getItem4();
-            return service.updateStatus(session, conn, system, token)
-                    .onFailure().recoverWithUni(t -> {
-                        log.warn("REST not reachable in test environment (expected): {}", t.getMessage());
-                        return Uni.createFrom().item(conn);
-                    });
-        }).await().atMost(Duration.ofMinutes(2));
+        ComPortConnection<?> result = SessionUtils.<ComPortConnection<?>>withActivityMasterStateless(
+                        ENTERPRISE, SYSTEM, tuple -> {
+                            Mutiny.StatelessSession session = tuple.getItem1();
+                            ISystems<?, ?> system = tuple.getItem3();
+                            UUID[] token = tuple.getItem4();
+                            return service.updateStatus(session, conn, system, token)
+                                    .onFailure()
+                                    .recoverWithUni(t -> {
+                                        log.warn(
+                                                "REST not reachable in test environment (expected): {}",
+                                                t.getMessage());
+                                        return Uni.createFrom().item(conn);
+                                    });
+                        })
+                .await()
+                .atMost(Duration.ofMinutes(2));
 
         assertNotNull(result, "updateStatus(StatelessSession) must not return null");
     }
@@ -235,16 +305,22 @@ public class CerialMasterServiceStatelessTest {
     @Order(7)
     public void addOrUpdateConnection_stateless_delegatesToRESTPath() {
         ComPortConnection<?> conn = new ComPortConnection<>(COM_PORT, ComPortType.Device);
-        ComPortConnection<?> result = SessionUtils.<ComPortConnection<?>>withActivityMasterStateless(ENTERPRISE, SYSTEM, tuple -> {
-            Mutiny.StatelessSession session = tuple.getItem1();
-            ISystems<?, ?> system = tuple.getItem3();
-            UUID[] token = tuple.getItem4();
-            return service.addOrUpdateConnection(session, conn, system, token)
-                    .onFailure().recoverWithUni(t -> {
-                        log.warn("REST not reachable in test environment (expected): {}", t.getMessage());
-                        return Uni.createFrom().item(conn);
-                    });
-        }).await().atMost(Duration.ofMinutes(2));
+        ComPortConnection<?> result = SessionUtils.<ComPortConnection<?>>withActivityMasterStateless(
+                        ENTERPRISE, SYSTEM, tuple -> {
+                            Mutiny.StatelessSession session = tuple.getItem1();
+                            ISystems<?, ?> system = tuple.getItem3();
+                            UUID[] token = tuple.getItem4();
+                            return service.addOrUpdateConnection(session, conn, system, token)
+                                    .onFailure()
+                                    .recoverWithUni(t -> {
+                                        log.warn(
+                                                "REST not reachable in test environment (expected): {}",
+                                                t.getMessage());
+                                        return Uni.createFrom().item(conn);
+                                    });
+                        })
+                .await()
+                .atMost(Duration.ofMinutes(2));
 
         assertNotNull(result, "addOrUpdateConnection(StatelessSession) must not return null");
     }
@@ -262,15 +338,18 @@ public class CerialMasterServiceStatelessTest {
         dto.setStopBits(1);
         dto.setParity(0);
         CerialComPort result = SessionUtils.<CerialComPort>withActivityMasterStateless(ENTERPRISE, SYSTEM, tuple -> {
-            Mutiny.StatelessSession session = tuple.getItem1();
-            ISystems<?, ?> system = tuple.getItem3();
-            UUID[] token = tuple.getItem4();
-            return service.addOrUpdateComPortDetailed(session, dto, system, token)
-                    .onFailure().recoverWithUni(t -> {
-                        log.warn("REST not reachable in test environment (expected): {}", t.getMessage());
-                        return Uni.createFrom().item(dto);
-                    });
-        }).await().atMost(Duration.ofMinutes(2));
+                    Mutiny.StatelessSession session = tuple.getItem1();
+                    ISystems<?, ?> system = tuple.getItem3();
+                    UUID[] token = tuple.getItem4();
+                    return service.addOrUpdateComPortDetailed(session, dto, system, token)
+                            .onFailure()
+                            .recoverWithUni(t -> {
+                                log.warn("REST not reachable in test environment (expected): {}", t.getMessage());
+                                return Uni.createFrom().item(dto);
+                            });
+                })
+                .await()
+                .atMost(Duration.ofMinutes(2));
 
         assertNotNull(result, "addOrUpdateComPortDetailed(StatelessSession) must not return null");
     }
@@ -279,14 +358,17 @@ public class CerialMasterServiceStatelessTest {
     @Order(9)
     public void getComPortConnection_stateless_delegatesToRESTPath() {
         IEnterpriseService<?> enterpriseService = IGuiceContext.get(IEnterpriseService.class);
-        sessionFactory.<ComPortConnection<?>>withStatelessTransaction(session ->
-                enterpriseService.getEnterprise(session, ENTERPRISE)
+        sessionFactory
+                .<ComPortConnection<?>>withStatelessTransaction(session -> enterpriseService
+                        .getEnterprise(session, ENTERPRISE)
                         .chain(ent -> service.getComPortConnection(session, COM_PORT, (IEnterprise<?, ?>) ent))
-                        .onFailure().recoverWithUni((Throwable t) -> {
+                        .onFailure()
+                        .recoverWithUni((Throwable t) -> {
                             log.warn("REST not reachable in test environment (expected): {}", t.getMessage());
                             return Uni.createFrom().item(new ComPortConnection<>(COM_PORT, ComPortType.Device));
-                        })
-        ).await().atMost(Duration.ofMinutes(2));
+                        }))
+                .await()
+                .atMost(Duration.ofMinutes(2));
         // passes as long as the stateless overload is reachable
     }
 
@@ -294,14 +376,17 @@ public class CerialMasterServiceStatelessTest {
     @Order(10)
     public void getScannerPortConnection_stateless_delegatesToRESTPath() {
         IEnterpriseService<?> enterpriseService = IGuiceContext.get(IEnterpriseService.class);
-        sessionFactory.<ComPortConnection<?>>withStatelessTransaction(session ->
-                enterpriseService.getEnterprise(session, ENTERPRISE)
+        sessionFactory
+                .<ComPortConnection<?>>withStatelessTransaction(session -> enterpriseService
+                        .getEnterprise(session, ENTERPRISE)
                         .chain(ent -> service.getScannerPortConnection(session, COM_PORT, (IEnterprise<?, ?>) ent))
-                        .onFailure().recoverWithUni((Throwable t) -> {
+                        .onFailure()
+                        .recoverWithUni((Throwable t) -> {
                             log.warn("REST not reachable in test environment (expected): {}", t.getMessage());
                             return Uni.createFrom().item(new ComPortConnection<>(COM_PORT, ComPortType.Scanner));
-                        })
-        ).await().atMost(Duration.ofMinutes(2));
+                        }))
+                .await()
+                .atMost(Duration.ofMinutes(2));
         // passes as long as the stateless overload is reachable
     }
 }

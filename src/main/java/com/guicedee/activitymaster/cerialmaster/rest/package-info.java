@@ -2,4 +2,3 @@
 package com.guicedee.activitymaster.cerialmaster.rest;
 
 import com.guicedee.vertx.spi.Verticle;
-

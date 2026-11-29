@@ -1,15 +1,11 @@
 package com.guicedee.activitymaster.cerialmaster.implementations;
 
-
 import com.guicedee.client.services.IGuiceConfig;
 import com.guicedee.client.services.lifecycle.IGuiceConfigurator;
 
-public class CerialMasterGuiceConfig
-        implements IGuiceConfigurator<CerialMasterGuiceConfig>
-{
+public class CerialMasterGuiceConfig implements IGuiceConfigurator<CerialMasterGuiceConfig> {
     @Override
-    public IGuiceConfig<?> configure(IGuiceConfig<?> config)
-    {
+    public IGuiceConfig<?> configure(IGuiceConfig<?> config) {
         config.setClasspathScanning(true)
                 .setAnnotationScanning(true)
                 .setFieldInfo(true)
@@ -19,7 +15,7 @@ public class CerialMasterGuiceConfig
                 .setIgnoreMethodVisibility(true)
                 .setIgnoreClassVisibility(true)
         //  .setIncludeModuleAndJars(true)
-        //.setVerbose(true)
+        // .setVerbose(true)
         ;
         return config;
     }

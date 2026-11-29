@@ -24,8 +24,10 @@ public class MultiTimedComPortSenderErrorByIdReturnSpecTest {
     public void errorById_returnsOriginalSpec() throws Exception {
         ICerialMasterService<?> svc = IGuiceContext.get(ICerialMasterService.class);
         try {
-            ComPortConnection<?> c22 = svc.getComPortConnectionDirect(22).await().atMost(Duration.ofSeconds(50));
-            c22.connect(); c22.disconnect();
+            ComPortConnection<?> c22 =
+                    svc.getComPortConnectionDirect(22).await().atMost(Duration.ofSeconds(50));
+            c22.connect();
+            c22.disconnect();
         } catch (Throwable t) {
             Assumptions.assumeTrue(false, "Serial not available or blocked in test environment: " + t.getMessage());
             return;
@@ -42,8 +44,11 @@ public class MultiTimedComPortSenderErrorByIdReturnSpecTest {
         var progressSub = manager.messageProgress().subscribe().withSubscriber(AssertSubscriber.create(512));
 
         manager.messageProgress().subscribe().with(mp -> {
-            if (mp != null && mp.progress != null && id.equals(mp.progress.id)
-                    && mp.progress.note != null && mp.progress.note.contains("Starting")) {
+            if (mp != null
+                    && mp.progress != null
+                    && id.equals(mp.progress.id)
+                    && mp.progress.note != null
+                    && mp.progress.note.contains("Starting")) {
                 Optional<MessageSpec> ret = manager.markErroredReturningSpec(id, "Test by-id error");
                 assertTrue(ret.isPresent(), "Expected returned spec present on error by id");
                 assertEquals(spec.getId(), ret.get().getId());

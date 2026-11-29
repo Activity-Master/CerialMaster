@@ -22,13 +22,17 @@ public class MultiTimedComPortSenderDebounceTest {
         final long at;
         final String address;
         final Object payload;
+
         PubEvent(long at, String address, Object payload) {
-            this.at = at; this.address = address; this.payload = payload;
+            this.at = at;
+            this.address = address;
+            this.payload = payload;
         }
     }
 
     static class TestableMulti extends MultiTimedComPortSender {
         final List<PubEvent> events = new CopyOnWriteArrayList<>();
+
         @Override
         protected void publishToAddress(String address, Object payload) {
             events.add(new PubEvent(System.currentTimeMillis(), address, payload));
@@ -51,8 +55,11 @@ public class MultiTimedComPortSenderDebounceTest {
         assertTrue(agg.size() >= 1, "Expected at least one aggregate publish");
         // Ensure first event occurred at least ~300ms after first request
         long firstDelay = agg.get(0).at - t0;
-        assertTrue(firstDelay >= 250 && firstDelay <= 1100, "Publish should be debounced into ~300-700ms window (observed=" + firstDelay + ")");
-        // Because state didn't change between requests, only one publish should have occurred (no duplicate consecutive identical)
+        assertTrue(
+                firstDelay >= 250 && firstDelay <= 1100,
+                "Publish should be debounced into ~300-700ms window (observed=" + firstDelay + ")");
+        // Because state didn't change between requests, only one publish should have occurred (no duplicate consecutive
+        // identical)
         assertEquals(1, agg.size(), "Expected only one aggregate publish for identical consecutive requests");
     }
 
@@ -84,7 +91,8 @@ public class MultiTimedComPortSenderDebounceTest {
         for (PubEvent e : mgr.events) if ("sender-1-tasks".equals(e.address)) perSender.add(e);
         assertTrue(perSender.size() >= 1, "Expected at least one per-sender publish");
 
-        // Inspect the last published snapshot payload to ensure it reflects the latest state (second message active or completed)
+        // Inspect the last published snapshot payload to ensure it reflects the latest state (second message active or
+        // completed)
         Object lastPayload = perSender.get(perSender.size() - 1).payload;
         assertNotNull(lastPayload, "Expected non-null payload for per-sender publish");
         assertTrue(lastPayload instanceof SenderSnapshot, "Payload should be a SenderSnapshot");

@@ -32,8 +32,7 @@ import java.util.List;
  * therefore {@code extend}s it rather than redefining it.</p>
  */
 public class CerialMasterGraphQLSchemaProvider implements IGraphQLSchemaProvider<CerialMasterGraphQLSchemaProvider> {
-    private static final String SDL =
-            """
+    private static final String SDL = """
                     "A serial (COM) port connection as stored within ActivityMaster."
                     type CerialComPort {
                         "The warehouse ResourceItem row identifier."
@@ -55,7 +54,7 @@ public class CerialMasterGraphQLSchemaProvider implements IGraphQLSchemaProvider
                         "The parity setting (numeric form)."
                         parity: Int
                     }
-                    
+
                     extend type Query {
                         "Resolves a single registered COM port by its number within an enterprise/system scope."
                         cerialComPort(enterprise: String!, system: String!, comPort: Int!): CerialComPort
@@ -71,14 +70,17 @@ public class CerialMasterGraphQLSchemaProvider implements IGraphQLSchemaProvider
 
     @Override
     public RuntimeWiring.Builder configureWiring(RuntimeWiring.Builder builder) {
-        return builder
-                .type("Query", q -> q
-                        .dataFetcher("cerialComPort", comPortFetcher())
-                        .dataFetcher("cerialComPorts", comPortsFetcher()))
-                .type("CerialComPort", t -> t
-                        .dataFetcher("resourceItemId", env -> {
+        return builder.type(
+                        "Query",
+                        q -> q.dataFetcher("cerialComPort", comPortFetcher())
+                                .dataFetcher("cerialComPorts", comPortsFetcher()))
+                .type(
+                        "CerialComPort",
+                        t -> t.dataFetcher("resourceItemId", env -> {
                             CerialComPort c = env.getSource();
-                            return c == null || c.getResourceItemId() == null ? null : c.getResourceItemId().toString();
+                            return c == null || c.getResourceItemId() == null
+                                    ? null
+                                    : c.getResourceItemId().toString();
                         }));
     }
 
@@ -120,4 +122,3 @@ public class CerialMasterGraphQLSchemaProvider implements IGraphQLSchemaProvider
         };
     }
 }
-

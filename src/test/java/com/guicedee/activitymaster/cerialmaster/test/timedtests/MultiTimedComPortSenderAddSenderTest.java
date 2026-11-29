@@ -30,13 +30,17 @@ public class MultiTimedComPortSenderAddSenderTest {
         final long at;
         final String address;
         final Object payload;
+
         PubEvent(long at, String address, Object payload) {
-            this.at = at; this.address = address; this.payload = payload;
+            this.at = at;
+            this.address = address;
+            this.payload = payload;
         }
     }
 
     static class TestableMulti extends MultiTimedComPortSender {
         final List<PubEvent> events = new java.util.concurrent.CopyOnWriteArrayList<>();
+
         @Override
         protected void publishToAddress(String address, Object payload) {
             events.add(new PubEvent(System.currentTimeMillis(), address, payload));
@@ -48,8 +52,10 @@ public class MultiTimedComPortSenderAddSenderTest {
         // Ensure COM20 is available through the service (registers with side-effects)
         ICerialMasterService<?> svc = IGuiceContext.get(ICerialMasterService.class);
         try {
-            ComPortConnection<?> c20 = svc.getComPortConnectionDirect(20).await().atMost(Duration.ofSeconds(50));
-            c20.connect(); c20.disconnect();
+            ComPortConnection<?> c20 =
+                    svc.getComPortConnectionDirect(20).await().atMost(Duration.ofSeconds(50));
+            c20.connect();
+            c20.disconnect();
         } catch (Throwable t) {
             Assumptions.assumeTrue(false, "Serial not available or blocked in test environment: " + t.getMessage());
             return;

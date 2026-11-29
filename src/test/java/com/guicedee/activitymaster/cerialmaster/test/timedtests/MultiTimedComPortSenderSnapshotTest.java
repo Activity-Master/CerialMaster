@@ -49,10 +49,12 @@ public class MultiTimedComPortSenderSnapshotTest {
 
         // Kick off with a group name
         String groupName = "Batch-Snapshot-1";
-        var allUni = manager.enqueueGroupsWithName(groupName, Map.of(
-                20, List.of(A20, B20),
-                21, List.of(A21)
-        ), baseCfg);
+        var allUni = manager.enqueueGroupsWithName(
+                groupName,
+                Map.of(
+                        20, List.of(A20, B20),
+                        21, List.of(A21)),
+                baseCfg);
 
         // Let first messages start
         Thread.sleep(60);

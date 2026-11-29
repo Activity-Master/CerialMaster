@@ -32,20 +32,31 @@ public class MultiTimedComPortSenderFourPortsSendDataTest {
         port.clearRTS();
         port.clearDTR();
         // clear any stale bytes
-        try { while (port.bytesAvailable() > 0) { byte[] tmp = new byte[Math.min(256, port.bytesAvailable())]; port.readBytes(tmp, tmp.length); } } catch (Exception ignored) {}
+        try {
+            while (port.bytesAvailable() > 0) {
+                byte[] tmp = new byte[Math.min(256, port.bytesAvailable())];
+                port.readBytes(tmp, tmp.length);
+            }
+        } catch (Exception ignored) {
+        }
         return port;
     }
 
     @Test
     public void sendDataToFourPorts_and_receive_on_paired_ports() throws Exception {
-        int[][] pairs = new int[][] { {20,10}, {21,11}, {22,12}, {23,13} };
+        int[][] pairs = new int[][] {{20, 10}, {21, 11}, {22, 12}, {23, 13}};
 
         // Try opening receivers; skip test if not available
         List<SerialPort> receivers = new ArrayList<>();
         for (int[] p : pairs) {
             SerialPort sp = openReceiver(p[1]);
             if (sp == null) {
-                for (SerialPort r : receivers) { try { r.closePort(); } catch (Throwable ignored) {} }
+                for (SerialPort r : receivers) {
+                    try {
+                        r.closePort();
+                    } catch (Throwable ignored) {
+                    }
+                }
                 Assumptions.assumeTrue(false, "Required receiver port COM" + p[1] + " not available; skipping.");
                 return;
             }
@@ -56,11 +67,18 @@ public class MultiTimedComPortSenderFourPortsSendDataTest {
             ICerialMasterService<?> svc = IGuiceContext.get(ICerialMasterService.class);
             // Ensure senders can open and close their ports
             for (int[] p : pairs) {
-                ComPortConnection<?> c = svc.getComPortConnectionDirect(p[0]).await().atMost(Duration.ofSeconds(30));
-                c.connect(); c.disconnect();
+                ComPortConnection<?> c =
+                        svc.getComPortConnectionDirect(p[0]).await().atMost(Duration.ofSeconds(30));
+                c.connect();
+                c.disconnect();
             }
         } catch (Throwable t) {
-            for (SerialPort r : receivers) { try { r.closePort(); } catch (Throwable ignored) {} }
+            for (SerialPort r : receivers) {
+                try {
+                    r.closePort();
+                } catch (Throwable ignored) {
+                }
+            }
             Assumptions.assumeTrue(false, "Serial sender ports not available: " + t.getMessage());
             return;
         }
@@ -84,7 +102,8 @@ public class MultiTimedComPortSenderFourPortsSendDataTest {
             expectedByReceiver.put(recv, exps);
         }
 
-        // Start background reader tasks that will capture exactly 3 messages per receiver by simple delimiterless grouping with small gaps
+        // Start background reader tasks that will capture exactly 3 messages per receiver by simple delimiterless
+        // grouping with small gaps
         ExecutorService exec = Executors.newCachedThreadPool();
         Map<Integer, CompletableFuture<List<String>>> received = new HashMap<>();
         for (int[] p : pairs) {
@@ -116,10 +135,12 @@ public class MultiTimedComPortSenderFourPortsSendDataTest {
                                 lastByteAt = System.nanoTime();
                                 String chunk = new String(buf, 0, read, StandardCharsets.UTF_8);
                                 current.append(chunk);
-                                // Heuristic: small inter-chunk idle gap or known token boundary length not reliable; we'll split once timeout gap occurs
+                                // Heuristic: small inter-chunk idle gap or known token boundary length not reliable;
+                                // we'll split once timeout gap occurs
                             }
                         } else {
-                            // If idle for > 100ms and we have some bytes, consider one message completed (since we send small payloads spaced by delays)
+                            // If idle for > 100ms and we have some bytes, consider one message completed (since we send
+                            // small payloads spaced by delays)
                             if (current.length() > 0) {
                                 long idleMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - lastByteAt);
                                 if (idleMs > 120) {
@@ -153,7 +174,8 @@ public class MultiTimedComPortSenderFourPortsSendDataTest {
             List<String> expected = expectedByReceiver.get(recv);
             assertNotNull(got, "No data received on COM" + recv);
             assertEquals(3, got.size(), "Expected 3 messages on COM" + recv + " got=" + got.size());
-            // Because we don't have explicit delimiters, we check that each expected payload appears in the concatenated stream in order
+            // Because we don't have explicit delimiters, we check that each expected payload appears in the
+            // concatenated stream in order
             String all = String.join("|", got);
             int pos = -1;
             for (String e : expected) {
@@ -167,7 +189,10 @@ public class MultiTimedComPortSenderFourPortsSendDataTest {
         // Cleanup
         uni = null;
         for (SerialPort r : receivers) {
-            try { r.closePort(); } catch (Throwable ignored) {}
+            try {
+                r.closePort();
+            } catch (Throwable ignored) {
+            }
         }
         exec.shutdownNow();
     }

@@ -20,7 +20,7 @@ public class MultiTimedComPortSenderNullIdSpecTest {
         MultiTimedComPortSender manager = new MultiTimedComPortSender();
 
         // Prepare four senders with stub attempt functions
-        int[] ports = new int[] { 20, 21, 22, 23 };
+        int[] ports = new int[] {20, 21, 22, 23};
         for (int p : ports) {
             TimedComPortSender s = manager.addSender(p, new Config(0, 1, 5));
             // Stub attempt: immediately claim attempt success; timeout window is tiny, we will also force completes
@@ -50,7 +50,10 @@ public class MultiTimedComPortSenderNullIdSpecTest {
             for (int p : ports) {
                 TimedComPortSender s = senders.get(p);
                 // give a tiny scheduling window
-                try { Thread.sleep(1); } catch (InterruptedException ignored) {}
+                try {
+                    Thread.sleep(1);
+                } catch (InterruptedException ignored) {
+                }
                 s.complete();
             }
         }

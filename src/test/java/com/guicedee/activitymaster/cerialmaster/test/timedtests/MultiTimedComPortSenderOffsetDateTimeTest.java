@@ -33,7 +33,8 @@ public class MultiTimedComPortSenderOffsetDateTimeTest {
             Thread.sleep(15);
             sender.complete();
             Thread.sleep(80);
-        } catch (InterruptedException ignored) {}
+        } catch (InterruptedException ignored) {
+        }
 
         // Await completion (guard timeouts to prevent flakiness)
         var results = allUni.await().atMost(Duration.ofSeconds(5));

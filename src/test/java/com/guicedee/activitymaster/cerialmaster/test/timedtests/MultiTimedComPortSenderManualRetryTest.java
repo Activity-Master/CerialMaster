@@ -14,8 +14,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class MultiTimedComPortSenderManualRetryTest
-{
+public class MultiTimedComPortSenderManualRetryTest {
 
     @Test
     public void manualRetryResetsAggregateAndCompletes() throws Exception {
@@ -23,7 +22,8 @@ public class MultiTimedComPortSenderManualRetryTest
         ComPortConnection<?> c23;
         try {
             c23 = svc.getComPortConnectionDirect(23).await().atMost(Duration.ofSeconds(50));
-            c23.connect(); c23.disconnect();
+            c23.connect();
+            c23.disconnect();
         } catch (Throwable t) {
             Assumptions.assumeTrue(false, "Serial not available or blocked in test environment: " + t.getMessage());
             return;
@@ -41,7 +41,10 @@ public class MultiTimedComPortSenderManualRetryTest
         // Track starts for the message; on the second start (manual retry run), complete it to succeed
         AtomicInteger starts = new AtomicInteger(0);
         manager.messageProgress().subscribe().with(mp -> {
-            if (mp != null && "AUTO-RETRY-1".equals(mp.progress.id) && mp.progress.note != null && mp.progress.note.contains("Starting")) {
+            if (mp != null
+                    && "AUTO-RETRY-1".equals(mp.progress.id)
+                    && mp.progress.note != null
+                    && mp.progress.note.contains("Starting")) {
                 int s = starts.incrementAndGet();
                 if (s >= 2) {
                     // Second time we see it start: trigger completion so retry succeeds

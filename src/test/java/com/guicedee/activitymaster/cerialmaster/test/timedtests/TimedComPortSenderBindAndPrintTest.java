@@ -36,7 +36,8 @@ public class TimedComPortSenderBindAndPrintTest {
         sender.messageProgress().subscribe().with(mp -> {
             if (mp != null && mp.id != null) {
                 // Print id and retry/attempt status message
-                System.out.println("[MessageProgress] id=" + mp.id + ", attempt=" + mp.attempt + ", state=" + mp.state + ", note=" + mp.note);
+                System.out.println("[MessageProgress] id=" + mp.id + ", attempt=" + mp.attempt + ", state=" + mp.state
+                        + ", note=" + mp.note);
             }
         });
 
@@ -47,21 +48,25 @@ public class TimedComPortSenderBindAndPrintTest {
 
         // Register per-message result listeners that print terminal outcomes
         sender.onMessageResult("A").subscribe().with(res -> {
-            System.out.println("[MessageResult] id=" + res.id + ", terminalState=" + res.terminalState + ", attempts=" + res.attempts);
+            System.out.println("[MessageResult] id=" + res.id + ", terminalState=" + res.terminalState + ", attempts="
+                    + res.attempts);
         });
         sender.onMessageResult("B").subscribe().with(res -> {
-            System.out.println("[MessageResult] id=" + res.id + ", terminalState=" + res.terminalState + ", attempts=" + res.attempts);
+            System.out.println("[MessageResult] id=" + res.id + ", terminalState=" + res.terminalState + ", attempts="
+                    + res.attempts);
         });
         sender.onMessageResult("C").subscribe().with(res -> {
-            System.out.println("[MessageResult] id=" + res.id + ", terminalState=" + res.terminalState + ", attempts=" + res.attempts);
+            System.out.println("[MessageResult] id=" + res.id + ", terminalState=" + res.terminalState + ", attempts="
+                    + res.attempts);
         });
 
         // Enqueue the group and attach a Uni to print group success/failure when done
         var groupUni = sender.enqueueGroup(List.of(A, B, C));
         groupUni.subscribe().with(group -> {
-            boolean allCompleted = group.results.stream().allMatch(r -> r.terminalState == TimedComPortSender.State.Completed);
-            System.out.println("[GroupResult] overall=" + (allCompleted ? "SUCCESS" : "FAILURE")
-                    + ", details=" + group.results.size() + " messages");
+            boolean allCompleted =
+                    group.results.stream().allMatch(r -> r.terminalState == TimedComPortSender.State.Completed);
+            System.out.println("[GroupResult] overall=" + (allCompleted ? "SUCCESS" : "FAILURE") + ", details="
+                    + group.results.size() + " messages");
         });
 
         // Drive outcomes: complete A externally; allow B to timeout; complete C externally

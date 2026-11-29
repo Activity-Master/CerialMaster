@@ -26,8 +26,10 @@ public class MultiTimedComPortSenderGroupPropertiesTest {
     public void properties_are_attached_to_aggregate_and_snapshot() throws Exception {
         ICerialMasterService<?> svc = IGuiceContext.get(ICerialMasterService.class);
         try {
-            ComPortConnection<?> c20 = svc.getComPortConnectionDirect(20).await().atMost(Duration.ofSeconds(50));
-            c20.connect(); c20.disconnect();
+            ComPortConnection<?> c20 =
+                    svc.getComPortConnectionDirect(20).await().atMost(Duration.ofSeconds(50));
+            c20.connect();
+            c20.disconnect();
         } catch (Throwable t) {
             Assumptions.assumeTrue(false, "Serial not available or blocked in test environment: " + t.getMessage());
             return;

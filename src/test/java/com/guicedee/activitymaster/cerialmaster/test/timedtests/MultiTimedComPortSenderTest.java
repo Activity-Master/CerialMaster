@@ -47,10 +47,11 @@ public class MultiTimedComPortSenderTest {
         CopyOnWriteArrayList<MultiTimedComPortSender.ManagerStatus> managerStates = new CopyOnWriteArrayList<>();
         manager.status().subscribe().with(managerStates::add);
 
-        var allUni = manager.enqueueGroups(Map.of(
-                20, List.of(A20, B20),
-                21, List.of(A21)
-        ), baseCfg);
+        var allUni = manager.enqueueGroups(
+                Map.of(
+                        20, List.of(A20, B20),
+                        21, List.of(A21)),
+                baseCfg);
 
         // Allow messages to start
         Thread.sleep(40);
@@ -88,9 +89,12 @@ public class MultiTimedComPortSenderTest {
         progressSub.awaitNextItems(1);
 
         // Manager should have emitted pause and resume and cancel states at least once
-        boolean sawPause = managerStates.stream().anyMatch(ms -> ms.comPort == null && ms.state == TimedComPortSender.State.Paused);
-        boolean sawResume = managerStates.stream().anyMatch(ms -> ms.comPort == null && ms.state == TimedComPortSender.State.Running);
-        boolean sawCancel = managerStates.stream().anyMatch(ms -> ms.comPort == null && ms.state == TimedComPortSender.State.Cancelled);
+        boolean sawPause = managerStates.stream()
+                .anyMatch(ms -> ms.comPort == null && ms.state == TimedComPortSender.State.Paused);
+        boolean sawResume = managerStates.stream()
+                .anyMatch(ms -> ms.comPort == null && ms.state == TimedComPortSender.State.Running);
+        boolean sawCancel = managerStates.stream()
+                .anyMatch(ms -> ms.comPort == null && ms.state == TimedComPortSender.State.Cancelled);
         assertTrue(sawPause && sawResume && sawCancel);
     }
 }

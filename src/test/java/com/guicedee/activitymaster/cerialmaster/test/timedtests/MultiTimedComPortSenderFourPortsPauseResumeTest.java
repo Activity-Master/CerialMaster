@@ -35,10 +35,14 @@ public class MultiTimedComPortSenderFourPortsPauseResumeTest {
             c22 = svc.getComPortConnectionDirect(22).await().atMost(Duration.ofSeconds(50));
             c23 = svc.getComPortConnectionDirect(23).await().atMost(Duration.ofSeconds(50));
             // Perform a quick connect/disconnect to validate access
-            c20.connect(); c20.disconnect();
-            c21.connect(); c21.disconnect();
-            c22.connect(); c22.disconnect();
-            c23.connect(); c23.disconnect();
+            c20.connect();
+            c20.disconnect();
+            c21.connect();
+            c21.disconnect();
+            c22.connect();
+            c22.disconnect();
+            c23.connect();
+            c23.disconnect();
         } catch (Throwable t) {
             Assumptions.assumeTrue(false, "Serial not available or blocked in test environment: " + t.getMessage());
             return;
@@ -94,11 +98,15 @@ public class MultiTimedComPortSenderFourPortsPauseResumeTest {
         TimedComPortSender s21 = manager.getSenders().get(21);
         TimedComPortSender s22 = manager.getSenders().get(22);
         TimedComPortSender s23 = manager.getSenders().get(23);
-        assertNotNull(s20); assertNotNull(s21); assertNotNull(s22); assertNotNull(s23);
+        assertNotNull(s20);
+        assertNotNull(s21);
+        assertNotNull(s22);
+        assertNotNull(s23);
 
         SenderSnapshot s20before = s20.snapshot(25, 100);
         System.out.println("[SENDER-SNAPSHOT-20-PAUSED] completed=" + s20before.messagesCompleted
-                + "/" + s20before.totalPlannedMessages + ", sending=" + (s20before.sending == null ? "-" : s20before.sending.getId())
+                + "/" + s20before.totalPlannedMessages + ", sending="
+                + (s20before.sending == null ? "-" : s20before.sending.getId())
                 + ", waiting=" + s20before.waiting.size() + ", timeRemainingMs=" + s20before.timeRemainingMs);
 
         // Resume only port 20; the manager remains in pausedAll state for others
@@ -129,7 +137,9 @@ public class MultiTimedComPortSenderFourPortsPauseResumeTest {
         // Drive the remaining three ports to finish quickly via completes
         for (int i = 0; i < 5; i++) {
             Thread.sleep(30);
-            s21.complete(); s22.complete(); s23.complete();
+            s21.complete();
+            s22.complete();
+            s23.complete();
         }
         // Allow buffer time for finalization across ports
         Thread.sleep(200);
@@ -152,13 +162,19 @@ public class MultiTimedComPortSenderFourPortsPauseResumeTest {
                 + ", timeSavedMs=" + agg.timeSavedMs + ", finishedAt=" + agg.finishedAtEpochMs);
 
         // Ensure streams emitted some items (allow up to 35 seconds due to environment timing)
-        System.out.println("[DEBUG] Before await: status items=" + statusSub.getItems().size() + ", progress items=" + progressSub.getItems().size());
+        System.out.println(
+                "[DEBUG] Before await: status items=" + statusSub.getItems().size() + ", progress items="
+                        + progressSub.getItems().size());
         try {
             statusSub.awaitNextItems(1, 1, Duration.ofSeconds(35));
             progressSub.awaitNextItems(1, 1, Duration.ofSeconds(35));
-            System.out.println("[DEBUG] After await: status items=" + statusSub.getItems().size() + ", progress items=" + progressSub.getItems().size());
+            System.out.println(
+                    "[DEBUG] After await: status items=" + statusSub.getItems().size() + ", progress items="
+                            + progressSub.getItems().size());
         } catch (AssertionError ae) {
-            System.out.println("[DEBUG] Await timed out or failed. Observed so far: status items=" + statusSub.getItems().size() + ", progress items=" + progressSub.getItems().size());
+            System.out.println("[DEBUG] Await timed out or failed. Observed so far: status items="
+                    + statusSub.getItems().size() + ", progress items="
+                    + progressSub.getItems().size());
             throw ae;
         }
     }
@@ -167,8 +183,7 @@ public class MultiTimedComPortSenderFourPortsPauseResumeTest {
         List<MessageSpec> list = new ArrayList<>(count);
         for (int i = 1; i <= count; i++) {
             // Slightly varied configs are fine; keep timeouts consistent for speed
-            list.add(new MessageSpec(prefix + i, "PAYLOAD-" + prefix + i,
-                    new Config(1, 10, 140)));
+            list.add(new MessageSpec(prefix + i, "PAYLOAD-" + prefix + i, new Config(1, 10, 140)));
         }
         return list;
     }

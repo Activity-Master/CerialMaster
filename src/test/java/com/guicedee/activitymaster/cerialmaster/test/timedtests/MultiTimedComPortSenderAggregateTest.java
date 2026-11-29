@@ -52,10 +52,12 @@ public class MultiTimedComPortSenderAggregateTest {
 
         // Enqueue with name and get aggregate Uni immediately afterwards
         String groupName = "Batch-Aggregate-1";
-        var allUni = manager.enqueueGroupsWithName(groupName, Map.of(
-                20, List.of(A20, B20),
-                21, List.of(A21)
-        ), baseCfg);
+        var allUni = manager.enqueueGroupsWithName(
+                groupName,
+                Map.of(
+                        20, List.of(A20, B20),
+                        21, List.of(A21)),
+                baseCfg);
         var aggUni = manager.currentRunAggregateUni();
 
         // Allow first messages to start
@@ -101,8 +103,9 @@ public class MultiTimedComPortSenderAggregateTest {
 
         // Any failures (B20 timed out) and failure details include B20 on port 20
         assertTrue(agg.anyFailures);
-        assertTrue(agg.failures.stream().anyMatch(f -> f.comPort == 20 && "B20".equals(f.messageId)
-                && f.state == TimedComPortSender.State.TimedOut));
+        assertTrue(agg.failures.stream()
+                .anyMatch(f ->
+                        f.comPort == 20 && "B20".equals(f.messageId) && f.state == TimedComPortSender.State.TimedOut));
 
         // Per-port checks
         assertNotNull(agg.perPort);

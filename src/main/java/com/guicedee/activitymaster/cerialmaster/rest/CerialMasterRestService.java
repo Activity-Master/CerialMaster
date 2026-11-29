@@ -38,10 +38,12 @@ import java.util.List;
  */
 @Path("{enterprise}/cerial")
 @Produces(MediaType.APPLICATION_JSON)
-@Tag(name = "Cerial Master", description = "Serial (COM) port registry — find, list, create and update the COM port connections stored within ActivityMaster.")
+@Tag(
+        name = "Cerial Master",
+        description =
+                "Serial (COM) port registry — find, list, create and update the COM port connections stored within ActivityMaster.")
 @Log4j2
-public class CerialMasterRestService
-{
+public class CerialMasterRestService {
     @Inject
     private ICerialMasterService<?> cerialMasterService;
 
@@ -56,21 +58,30 @@ public class CerialMasterRestService
      */
     @GET
     @Path("{requestingSystemName}/comport/{comPort}")
-    @Operation(summary = "Find a COM port",
-            description = "Resolves a single registered COM port by its number within the enterprise/system scope and returns the fully-hydrated DTO read from the ActivityMaster warehouse.")
+    @Operation(
+            summary = "Find a COM port",
+            description =
+                    "Resolves a single registered COM port by its number within the enterprise/system scope and returns the fully-hydrated DTO read from the ActivityMaster warehouse.")
     @ApiResponse(responseCode = "200", description = "COM port found and hydrated")
     @ApiResponse(responseCode = "500", description = "Lookup failure")
-    public Uni<CerialComPort> findComPort(@Parameter(description = "Owning enterprise name") @PathParam("enterprise") String enterpriseName,
-                                          @Parameter(description = "Requesting system name (security scope)") @PathParam("requestingSystemName") String systemName,
-                                          @Parameter(description = "COM port number (e.g. 3 for COM3)") @PathParam("comPort") Integer comPort)
-    {
+    public Uni<CerialComPort> findComPort(
+            @Parameter(description = "Owning enterprise name") @PathParam("enterprise") String enterpriseName,
+            @Parameter(description = "Requesting system name (security scope)") @PathParam("requestingSystemName")
+                    String systemName,
+            @Parameter(description = "COM port number (e.g. 3 for COM3)") @PathParam("comPort") Integer comPort) {
         return SessionUtils.<CerialComPort>withActivityMaster(enterpriseName, systemName, tuple -> {
-            Mutiny.StatelessSession session = tuple.getItem1();
-            ISystems<?, ?> system = tuple.getItem3();
-            return cerialMasterService.findComPortDetailed(session, comPort, system, tuple.getItem4());
-        }).onFailure().invoke(e ->
-                log.error("Error finding COM port '{}' for enterprise {} and system {}: {}",
-                        comPort, enterpriseName, systemName, e.getMessage(), e));
+                    Mutiny.StatelessSession session = tuple.getItem1();
+                    ISystems<?, ?> system = tuple.getItem3();
+                    return cerialMasterService.findComPortDetailed(session, comPort, system, tuple.getItem4());
+                })
+                .onFailure()
+                .invoke(e -> log.error(
+                        "Error finding COM port '{}' for enterprise {} and system {}: {}",
+                        comPort,
+                        enterpriseName,
+                        systemName,
+                        e.getMessage(),
+                        e));
     }
 
     /**
@@ -83,20 +94,28 @@ public class CerialMasterRestService
      */
     @GET
     @Path("{requestingSystemName}/comports")
-    @Operation(summary = "List COM ports",
-            description = "Lists every registered COM port within the enterprise/system scope as fully-hydrated DTOs read from the ActivityMaster warehouse.")
+    @Operation(
+            summary = "List COM ports",
+            description =
+                    "Lists every registered COM port within the enterprise/system scope as fully-hydrated DTOs read from the ActivityMaster warehouse.")
     @ApiResponse(responseCode = "200", description = "Registered COM ports returned")
     @ApiResponse(responseCode = "500", description = "Listing failure")
-    public Uni<List<CerialComPort>> listComPorts(@Parameter(description = "Owning enterprise name") @PathParam("enterprise") String enterpriseName,
-                                                 @Parameter(description = "Requesting system name (security scope)") @PathParam("requestingSystemName") String systemName)
-    {
+    public Uni<List<CerialComPort>> listComPorts(
+            @Parameter(description = "Owning enterprise name") @PathParam("enterprise") String enterpriseName,
+            @Parameter(description = "Requesting system name (security scope)") @PathParam("requestingSystemName")
+                    String systemName) {
         return SessionUtils.<List<CerialComPort>>withActivityMaster(enterpriseName, systemName, tuple -> {
-            Mutiny.StatelessSession session = tuple.getItem1();
-            ISystems<?, ?> system = tuple.getItem3();
-            return cerialMasterService.listComPortsDetailed(session, system, tuple.getItem4());
-        }).onFailure().invoke(e ->
-                log.error("Error listing COM ports for enterprise {} and system {}: {}",
-                        enterpriseName, systemName, e.getMessage(), e));
+                    Mutiny.StatelessSession session = tuple.getItem1();
+                    ISystems<?, ?> system = tuple.getItem3();
+                    return cerialMasterService.listComPortsDetailed(session, system, tuple.getItem4());
+                })
+                .onFailure()
+                .invoke(e -> log.error(
+                        "Error listing COM ports for enterprise {} and system {}: {}",
+                        enterpriseName,
+                        systemName,
+                        e.getMessage(),
+                        e));
     }
 
     /**
@@ -115,21 +134,30 @@ public class CerialMasterRestService
     @POST
     @Path("{requestingSystemName}/comport")
     @Consumes(MediaType.APPLICATION_JSON)
-    @Operation(summary = "Create a COM port",
-            description = "Creates a COM port from the supplied definition and returns the fully-hydrated DTO. Keyed by the COM port number via an upsert, so an existing port of the same number is updated rather than duplicated.")
+    @Operation(
+            summary = "Create a COM port",
+            description =
+                    "Creates a COM port from the supplied definition and returns the fully-hydrated DTO. Keyed by the COM port number via an upsert, so an existing port of the same number is updated rather than duplicated.")
     @ApiResponse(responseCode = "200", description = "COM port created (or updated) and hydrated")
     @ApiResponse(responseCode = "500", description = "Creation failure")
-    public Uni<CerialComPort> createComPort(@Parameter(description = "Owning enterprise name") @PathParam("enterprise") String enterpriseName,
-                                            @Parameter(description = "Requesting system name (security scope)") @PathParam("requestingSystemName") String systemName,
-                                            CerialComPort comPort)
-    {
+    public Uni<CerialComPort> createComPort(
+            @Parameter(description = "Owning enterprise name") @PathParam("enterprise") String enterpriseName,
+            @Parameter(description = "Requesting system name (security scope)") @PathParam("requestingSystemName")
+                    String systemName,
+            CerialComPort comPort) {
         return SessionUtils.<CerialComPort>withActivityMaster(enterpriseName, systemName, tuple -> {
-            Mutiny.StatelessSession session = tuple.getItem1();
-            ISystems<?, ?> system = tuple.getItem3();
-            return cerialMasterService.addOrUpdateComPortDetailed(session, comPort, system, tuple.getItem4());
-        }).onFailure().invoke(e ->
-                log.error("Error creating COM port '{}' for enterprise {} and system {}: {}",
-                        comPort != null ? comPort.getComPort() : null, enterpriseName, systemName, e.getMessage(), e));
+                    Mutiny.StatelessSession session = tuple.getItem1();
+                    ISystems<?, ?> system = tuple.getItem3();
+                    return cerialMasterService.addOrUpdateComPortDetailed(session, comPort, system, tuple.getItem4());
+                })
+                .onFailure()
+                .invoke(e -> log.error(
+                        "Error creating COM port '{}' for enterprise {} and system {}: {}",
+                        comPort != null ? comPort.getComPort() : null,
+                        enterpriseName,
+                        systemName,
+                        e.getMessage(),
+                        e));
     }
 
     /**
@@ -149,15 +177,19 @@ public class CerialMasterRestService
     @PUT
     @Path("{requestingSystemName}/comport/{comPort}")
     @Consumes(MediaType.APPLICATION_JSON)
-    @Operation(summary = "Update a COM port",
-            description = "Updates the COM port addressed by the path number from the supplied definition and returns the fully-hydrated DTO. The path COM port number is authoritative and overrides any value in the body.")
+    @Operation(
+            summary = "Update a COM port",
+            description =
+                    "Updates the COM port addressed by the path number from the supplied definition and returns the fully-hydrated DTO. The path COM port number is authoritative and overrides any value in the body.")
     @ApiResponse(responseCode = "200", description = "COM port updated (or created) and hydrated")
     @ApiResponse(responseCode = "500", description = "Update failure")
-    public Uni<CerialComPort> updateComPort(@Parameter(description = "Owning enterprise name") @PathParam("enterprise") String enterpriseName,
-                                            @Parameter(description = "Requesting system name (security scope)") @PathParam("requestingSystemName") String systemName,
-                                            @Parameter(description = "COM port number to update (e.g. 3 for COM3)") @PathParam("comPort") Integer comPort,
-                                            CerialComPort body)
-    {
+    public Uni<CerialComPort> updateComPort(
+            @Parameter(description = "Owning enterprise name") @PathParam("enterprise") String enterpriseName,
+            @Parameter(description = "Requesting system name (security scope)") @PathParam("requestingSystemName")
+                    String systemName,
+            @Parameter(description = "COM port number to update (e.g. 3 for COM3)") @PathParam("comPort")
+                    Integer comPort,
+            CerialComPort body) {
         if (body == null) {
             body = new CerialComPort();
         }
@@ -165,12 +197,17 @@ public class CerialMasterRestService
         body.setComPort(comPort);
         CerialComPort payload = body;
         return SessionUtils.<CerialComPort>withActivityMaster(enterpriseName, systemName, tuple -> {
-            Mutiny.StatelessSession session = tuple.getItem1();
-            ISystems<?, ?> system = tuple.getItem3();
-            return cerialMasterService.addOrUpdateComPortDetailed(session, payload, system, tuple.getItem4());
-        }).onFailure().invoke(e ->
-                log.error("Error updating COM port '{}' for enterprise {} and system {}: {}",
-                        comPort, enterpriseName, systemName, e.getMessage(), e));
+                    Mutiny.StatelessSession session = tuple.getItem1();
+                    ISystems<?, ?> system = tuple.getItem3();
+                    return cerialMasterService.addOrUpdateComPortDetailed(session, payload, system, tuple.getItem4());
+                })
+                .onFailure()
+                .invoke(e -> log.error(
+                        "Error updating COM port '{}' for enterprise {} and system {}: {}",
+                        comPort,
+                        enterpriseName,
+                        systemName,
+                        e.getMessage(),
+                        e));
     }
 }
-

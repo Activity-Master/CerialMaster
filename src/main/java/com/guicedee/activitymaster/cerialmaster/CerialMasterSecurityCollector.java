@@ -34,24 +34,19 @@ import java.util.UUID;
  */
 @Log4j2
 @Singleton
-public class CerialMasterSecurityCollector
-{
-	/** Stateless twin of {@link #activate(Mutiny.StatelessSession)}. */
-	public void activate(Mutiny.StatelessSession session)
-	{
-		DefaultSecurityCollector.activate(session);
-	}
+public class CerialMasterSecurityCollector {
+    /** Stateless twin of {@link #activate(Mutiny.StatelessSession)}. */
+    public void activate(Mutiny.StatelessSession session) {
+        DefaultSecurityCollector.activate(session);
+    }
 
-	/** Stateless twin of {@link #record(Mutiny.StatelessSession, IWarehouseCoreTable)}. */
-	public void record(Mutiny.StatelessSession session, IWarehouseCoreTable<?, ?, ?, ?> row)
-	{
-		DefaultSecurityCollector.record(session, row);
-	}
+    /** Stateless twin of {@link #record(Mutiny.StatelessSession, IWarehouseCoreTable)}. */
+    public void record(Mutiny.StatelessSession session, IWarehouseCoreTable<?, ?, ?, ?> row) {
+        DefaultSecurityCollector.record(session, row);
+    }
 
-	/** Stateless twin of {@link #flush(Mutiny.StatelessSession, ISystems, UUID...)}. */
-	public Uni<Void> flush(Mutiny.StatelessSession session, ISystems<?, ?> system, UUID... identityToken)
-	{
-		return DefaultSecurityCollector.flush(session, system, identityToken);
-	}
+    /** Stateless twin of {@link #flush(Mutiny.StatelessSession, ISystems, UUID...)}. */
+    public Uni<Void> flush(Mutiny.StatelessSession session, ISystems<?, ?> system, UUID... identityToken) {
+        return DefaultSecurityCollector.flush(session, system, identityToken);
+    }
 }
-

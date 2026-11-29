@@ -25,7 +25,8 @@ public class Pause5SecondsAlwaysSucceedTest {
         ICerialMasterService<?> svc = IGuiceContext.get(ICerialMasterService.class);
         int port = 22; // choose a stable port used across tests
         try {
-            ComPortConnection<?> c = svc.getComPortConnectionDirect(port).await().atMost(Duration.ofSeconds(50));
+            ComPortConnection<?> c =
+                    svc.getComPortConnectionDirect(port).await().atMost(Duration.ofSeconds(50));
             c.connect();
             c.disconnect();
         } catch (Throwable t) {
@@ -58,7 +59,10 @@ public class Pause5SecondsAlwaysSucceedTest {
         var result = results.get(port);
         assertNotNull(result, "Result for port must be present");
         assertFalse(result.results.isEmpty(), "Expected one message result");
-        assertEquals(TimedComPortSender.State.Completed, result.results.get(0).terminalState, "Should be marked Completed due to alwaysSucceed");
+        assertEquals(
+                TimedComPortSender.State.Completed,
+                result.results.get(0).terminalState,
+                "Should be marked Completed due to alwaysSucceed");
 
         // Verify aggregate finished
         var agg = aggUni.await().atMost(Duration.ofSeconds(60));
@@ -66,7 +70,8 @@ public class Pause5SecondsAlwaysSucceedTest {
 
         long elapsed = Duration.between(start, Instant.now()).toMillis();
         // Allow some tolerance for scheduling/CI timing jitter; should be at least budget minus 500ms
-        assertTrue(elapsed >= Math.max(0, expectedMinMs - 500),
+        assertTrue(
+                elapsed >= Math.max(0, expectedMinMs - 500),
                 "Elapsed (" + elapsed + ") should be >= budget (" + expectedMinMs + ") minus tolerance");
     }
 }

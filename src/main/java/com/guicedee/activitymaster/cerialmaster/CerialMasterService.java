@@ -34,13 +34,17 @@ public class CerialMasterService implements ICerialMasterService<CerialMasterSer
     private IResourceItemService<?> resourceItemService;
 
     @Override
-    public Uni<ComPortConnection<?>> addOrUpdateConnection(Mutiny.StatelessSession session, ComPortConnection<?> comPort, ISystems<?, ?> system, java.util.UUID... identityToken) {
-        log.info("🚀 Adding/updating COM port connection via REST: {}", comPort != null ? comPort.getComPort() : "null");
+    public Uni<ComPortConnection<?>> addOrUpdateConnection(
+            Mutiny.StatelessSession session,
+            ComPortConnection<?> comPort,
+            ISystems<?, ?> system,
+            java.util.UUID... identityToken) {
+        log.info(
+                "🚀 Adding/updating COM port connection via REST: {}", comPort != null ? comPort.getComPort() : "null");
 
         if (comPort == null || comPort.getComPort() == null) {
             log.error("❌ Invalid COM port provided - port or number is null");
-            return Uni.createFrom()
-                    .failure(new UnsupportedOperationException("ComPort or number is null"));
+            return Uni.createFrom().failure(new UnsupportedOperationException("ComPort or number is null"));
         }
 
         // The full classification set describing this connection — shared by both the create and the
@@ -48,7 +52,8 @@ public class CerialMasterService implements ICerialMasterService<CerialMasterSer
         Map<String, String> classifications = new LinkedHashMap<>();
         classifications.put(ComPort.toString(), "");
         classifications.put(ComPortNumber.toString(), comPort.getComPort() + "");
-        classifications.put(ComPortDeviceType.toString(), comPort.getComPortType().toString());
+        classifications.put(
+                ComPortDeviceType.toString(), comPort.getComPortType().toString());
         classifications.put(ComPortStatus.toString(), comPort.getComPortStatus().toString());
         classifications.put(BaudRate.toString(), comPort.getBaudRate().toInt() + "");
         classifications.put(BufferSize.toString(), comPort.getBufferSize() + "");
@@ -67,13 +72,17 @@ public class CerialMasterService implements ICerialMasterService<CerialMasterSer
         searchDto.sortField = SearchSortField.WAREHOUSE_CREATED_TIMESTAMP;
         searchDto.sortDirection = SortDirection.DESC;
 
-        return restClients.searchResourceItems(requestingSystemName(system), searchDto)
+        return restClients
+                .searchResourceItems(requestingSystemName(system), searchDto)
                 .chain(results -> {
                     if (results == null || results.isEmpty()) {
                         return createConnection(comPort, classifications, system);
                     }
                     ResourceItemDTO found = results.get(0);
-                    log.info("🔄 Existing resource item {} found for COM port {} - updating classifications", found.resourceItemId, comPort.getComPort());
+                    log.info(
+                            "🔄 Existing resource item {} found for COM port {} - updating classifications",
+                            found.resourceItemId,
+                            comPort.getComPort());
                     comPort.setId(found.resourceItemId);
 
                     ResourceItemUpdateDTO updateDto = new ResourceItemUpdateDTO();
@@ -82,26 +91,31 @@ public class CerialMasterService implements ICerialMasterService<CerialMasterSer
                     classificationUpdate.addOrUpdate = classifications;
                     updateDto.classifications = classificationUpdate;
 
-                    return restClients.updateResourceItem(requestingSystemName(system), updateDto)
+                    return restClients
+                            .updateResourceItem(requestingSystemName(system), updateDto)
                             .onItem()
-                            .invoke(updated -> log.info("✅ COM port connection {} successfully updated via REST", comPort.getComPort()))
+                            .invoke(updated -> log.info(
+                                    "✅ COM port connection {} successfully updated via REST", comPort.getComPort()))
                             .replaceWith(comPort);
                 })
                 .onFailure()
-                .invoke(error -> log.error("❌ Failed to add/update COM port {}: {}", comPort.getComPort(), error.getMessage(), error));
+                .invoke(error -> log.error(
+                        "❌ Failed to add/update COM port {}: {}", comPort.getComPort(), error.getMessage(), error));
     }
 
     /**
      * Create branch of {@link #addOrUpdateConnection}: persists a brand-new {@code SerialConnectionPort}
      * resource item with the supplied classifications.
      */
-    private Uni<ComPortConnection<?>> createConnection(ComPortConnection<?> comPort, Map<String, String> classifications, ISystems<?, ?> system) {
+    private Uni<ComPortConnection<?>> createConnection(
+            ComPortConnection<?> comPort, Map<String, String> classifications, ISystems<?, ?> system) {
         ResourceItemCreateDTO createDto = new ResourceItemCreateDTO();
         createDto.type = SerialConnectionPort.toString();
         createDto.dataValue = comPort.getComPort() + "";
         createDto.classifications = classifications;
 
-        return restClients.createResourceItem(requestingSystemName(system), createDto)
+        return restClients
+                .createResourceItem(requestingSystemName(system), createDto)
                 .onItem()
                 .invoke(result -> {
                     log.info("✅ Resource item created via REST with ID: {}", result.resourceItemId);
@@ -111,9 +125,14 @@ public class CerialMasterService implements ICerialMasterService<CerialMasterSer
     }
 
     @Override
-    public Uni<CerialComPort> addOrUpdateComPortDetailed(Mutiny.StatelessSession session, CerialComPort comPort, ISystems<?, ?> system, java.util.UUID... identityToken) {
+    public Uni<CerialComPort> addOrUpdateComPortDetailed(
+            Mutiny.StatelessSession session,
+            CerialComPort comPort,
+            ISystems<?, ?> system,
+            java.util.UUID... identityToken) {
         if (comPort == null || comPort.getComPort() == null) {
-            return Uni.createFrom().failure(new IllegalArgumentException("CerialComPort or its comPort number is null"));
+            return Uni.createFrom()
+                    .failure(new IllegalArgumentException("CerialComPort or its comPort number is null"));
         }
         log.info("🚀 (stateless) Add/update CerialComPort DTO for port {}", comPort.getComPort());
         ComPortConnection<?> connection = toConnection(comPort);
@@ -127,7 +146,8 @@ public class CerialMasterService implements ICerialMasterService<CerialMasterSer
      * back to the {@link ComPortConnection} defaults so a partial DTO still yields a valid connection.
      */
     private static ComPortConnection<?> toConnection(CerialComPort dto) {
-        ComPortType deviceType = dto.getDeviceType() != null ? ComPortType.valueOf(dto.getDeviceType()) : ComPortType.Device;
+        ComPortType deviceType =
+                dto.getDeviceType() != null ? ComPortType.valueOf(dto.getDeviceType()) : ComPortType.Device;
         // Use the constructor (not getOrCreate) so a metadata-only REST write does not mutate the static
         // runtime PORT_CONNECTIONS registry — this connection is a transient mapping carrier only.
         ComPortConnection<?> connection = new ComPortConnection<>(dto.getComPort(), deviceType);
@@ -156,7 +176,11 @@ public class CerialMasterService implements ICerialMasterService<CerialMasterSer
     }
 
     @Override
-    public Uni<ComPortConnection<?>> updateStatus(Mutiny.StatelessSession session, ComPortConnection<?> comPort, ISystems<?, ?> system, java.util.UUID... identityToken) {
+    public Uni<ComPortConnection<?>> updateStatus(
+            Mutiny.StatelessSession session,
+            ComPortConnection<?> comPort,
+            ISystems<?, ?> system,
+            java.util.UUID... identityToken) {
         log.info("🔄 Updating status for COM port {} to {} via REST", comPort.getComPort(), comPort.getComPortStatus());
 
         // First search for the resource item by classification
@@ -168,7 +192,8 @@ public class CerialMasterService implements ICerialMasterService<CerialMasterSer
         searchDto.sortField = SearchSortField.WAREHOUSE_CREATED_TIMESTAMP;
         searchDto.sortDirection = SortDirection.DESC;
 
-        return restClients.searchResourceItems(requestingSystemName(system), searchDto)
+        return restClients
+                .searchResourceItems(requestingSystemName(system), searchDto)
                 .chain(results -> {
                     if (results == null || results.isEmpty()) {
                         log.warn("⚠️ No resource item found for COM port {}", comPort.getComPort());
@@ -176,28 +201,45 @@ public class CerialMasterService implements ICerialMasterService<CerialMasterSer
                     }
 
                     ResourceItemDTO found = results.get(0);
-                    log.trace("✅ Resource item found for COM port {}: ID {}", comPort.getComPort(), found.resourceItemId);
+                    log.trace(
+                            "✅ Resource item found for COM port {}: ID {}", comPort.getComPort(), found.resourceItemId);
 
                     // Update the ComPortStatus classification
                     ResourceItemUpdateDTO updateDto = new ResourceItemUpdateDTO();
                     updateDto.resourceItemId = found.resourceItemId;
                     RelationshipUpdateEntry classificationUpdate = new RelationshipUpdateEntry();
-                    classificationUpdate.addOrUpdate = Map.of(ComPortStatus.toString(), comPort.getComPortStatus().toString());
+                    classificationUpdate.addOrUpdate = Map.of(
+                            ComPortStatus.toString(), comPort.getComPortStatus().toString());
                     updateDto.classifications = classificationUpdate;
 
-                    return restClients.updateResourceItem(requestingSystemName(system), updateDto)
+                    return restClients
+                            .updateResourceItem(requestingSystemName(system), updateDto)
                             .onItem()
-                            .invoke(updated -> log.info("✅ ComPortStatus classification updated successfully for COM port {}", comPort.getComPort()))
+                            .invoke(updated -> log.info(
+                                    "✅ ComPortStatus classification updated successfully for COM port {}",
+                                    comPort.getComPort()))
                             .onFailure()
-                            .invoke(error -> log.error("❌ Failed to update ComPortStatus classification for COM port {}: {}", comPort.getComPort(), error.getMessage(), error))
+                            .invoke(error -> log.error(
+                                    "❌ Failed to update ComPortStatus classification for COM port {}: {}",
+                                    comPort.getComPort(),
+                                    error.getMessage(),
+                                    error))
                             .chain(() -> Uni.createFrom().item(comPort));
                 })
                 .onFailure()
-                .invoke(error -> log.error("❌ Failed to update status for COM port {}: {}", comPort.getComPort(), error.getMessage(), error));
+                .invoke(error -> log.error(
+                        "❌ Failed to update status for COM port {}: {}",
+                        comPort.getComPort(),
+                        error.getMessage(),
+                        error));
     }
 
     @Override
-    public Uni<ComPortConnection<?>> findComPortConnection(Mutiny.StatelessSession session, ComPortConnection<?> comPort, ISystems<?, ?> system, java.util.UUID... identityToken) {
+    public Uni<ComPortConnection<?>> findComPortConnection(
+            Mutiny.StatelessSession session,
+            ComPortConnection<?> comPort,
+            ISystems<?, ?> system,
+            java.util.UUID... identityToken) {
         log.trace("🔍 Finding COM port connection for port {} via REST", comPort.getComPort());
 
         // Search for the resource item by classification
@@ -210,12 +252,14 @@ public class CerialMasterService implements ICerialMasterService<CerialMasterSer
         searchDto.sortField = SearchSortField.WAREHOUSE_CREATED_TIMESTAMP;
         searchDto.sortDirection = SortDirection.DESC;
 
-        return restClients.searchResourceItems(requestingSystemName(system), searchDto)
+        return restClients
+                .searchResourceItems(requestingSystemName(system), searchDto)
                 .chain(results -> {
                     if (results == null || results.isEmpty()) {
                         log.warn("⚠️ No resource item found for COM port {}", comPort.getComPort());
-                        return Uni.createFrom().failure(
-                                new NoSuchElementException("No resource item found for COM port " + comPort.getComPort()));
+                        return Uni.createFrom()
+                                .failure(new NoSuchElementException(
+                                        "No resource item found for COM port " + comPort.getComPort()));
                     }
 
                     ResourceItemDTO found = results.get(0);
@@ -230,14 +274,19 @@ public class CerialMasterService implements ICerialMasterService<CerialMasterSer
                     }
 
                     // Map classification values to ComPortConnection properties
-                    comPort.setComPort(Integer.parseInt(classifications.getOrDefault(ComPortNumber.toString(), comPort.getComPort() + "")));
-                    comPort.setComPortType(ComPortType.valueOf(classifications.getOrDefault(ComPortDeviceType.toString(), comPort.getComPortType().toString())));
-                    comPort.setComPortStatus(com.guicedee.cerial.enumerations.ComPortStatus.valueOf(
-                            classifications.getOrDefault(ComPortStatus.toString(), "Silent")), true);
+                    comPort.setComPort(Integer.parseInt(
+                            classifications.getOrDefault(ComPortNumber.toString(), comPort.getComPort() + "")));
+                    comPort.setComPortType(ComPortType.valueOf(classifications.getOrDefault(
+                            ComPortDeviceType.toString(),
+                            comPort.getComPortType().toString())));
+                    comPort.setComPortStatus(
+                            com.guicedee.cerial.enumerations.ComPortStatus.valueOf(
+                                    classifications.getOrDefault(ComPortStatus.toString(), "Silent")),
+                            true);
                     comPort.setBaudRate(com.guicedee.cerial.enumerations.BaudRate.from(
                             classifications.getOrDefault(BaudRate.toString(), "9600")));
-                    comPort.setBufferSize(Integer.parseInt(
-                            classifications.getOrDefault(BufferSize.toString(), "4096")));
+                    comPort.setBufferSize(
+                            Integer.parseInt(classifications.getOrDefault(BufferSize.toString(), "4096")));
                     comPort.setDataBits(com.guicedee.cerial.enumerations.DataBits.fromString(
                             classifications.getOrDefault(DataBits.toString(), "8")));
                     comPort.setStopBits(com.guicedee.cerial.enumerations.StopBits.from(
@@ -245,69 +294,94 @@ public class CerialMasterService implements ICerialMasterService<CerialMasterSer
                     comPort.setParity(com.guicedee.cerial.enumerations.Parity.from(
                             classifications.getOrDefault(Parity.toString(), "None")));
 
-                    log.trace("✅ COM port connection {} successfully populated with configuration via REST", comPort.getComPort());
+                    log.trace(
+                            "✅ COM port connection {} successfully populated with configuration via REST",
+                            comPort.getComPort());
                     return Uni.createFrom().item(comPort);
                 })
                 .onFailure()
-                .invoke(error -> log.error("❌ Failed to find COM port connection for port {}: {}", comPort.getComPort(), error.getMessage(), error));
+                .invoke(error -> log.error(
+                        "❌ Failed to find COM port connection for port {}: {}",
+                        comPort.getComPort(),
+                        error.getMessage(),
+                        error));
     }
 
     @Override
-    public Uni<ComPortConnection<?>> getComPortConnection(Mutiny.StatelessSession session, Integer comPort, IEnterprise<?, ?> enterprise) {
+    public Uni<ComPortConnection<?>> getComPortConnection(
+            Mutiny.StatelessSession session, Integer comPort, IEnterprise<?, ?> enterprise) {
         return getComPortConnection(session, comPort, enterprise, null);
     }
 
     @Override
-    public Uni<ComPortConnection<?>> getComPortConnection(Mutiny.StatelessSession session, Integer comPort, IEnterprise<?, ?> enterprise, com.guicedee.activitymaster.cerialmaster.client.Config timedConfig) {
+    public Uni<ComPortConnection<?>> getComPortConnection(
+            Mutiny.StatelessSession session,
+            Integer comPort,
+            IEnterprise<?, ?> enterprise,
+            com.guicedee.activitymaster.cerialmaster.client.Config timedConfig) {
         // REST-based — session is not used
         return findComPortConnection(session, ComPortConnection.getOrCreate(comPort, ComPortType.Server), null)
-                .onItem().invoke(connection -> maybeAttachTimedSender(connection, timedConfig))
-                .onFailure().invoke(error -> log.error("❌ Failed to get COM port connection for port {}: {}", comPort, error.getMessage(), error));
+                .onItem()
+                .invoke(connection -> maybeAttachTimedSender(connection, timedConfig))
+                .onFailure()
+                .invoke(error -> log.error(
+                        "❌ Failed to get COM port connection for port {}: {}", comPort, error.getMessage(), error));
     }
 
     @Override
     public Uni<ComPortConnection<?>> getComPortConnectionDirect(Integer comPort) {
         log.trace("🔌 Direct COM port connection request for port {}", comPort);
         if (comPort == null) {
-            return Uni.createFrom()
-                    .failure(new IllegalArgumentException("comPort cannot be null"));
+            return Uni.createFrom().failure(new IllegalArgumentException("comPort cannot be null"));
         }
         try {
             // Create or fetch the canonical connection and ensure it is registered
             ComPortConnection<?> connection = ComPortConnection.getOrCreate(comPort, ComPortType.Device);
 
             // Ensure a TimedComPortSender is registered with default configuration
-            com.guicedee.activitymaster.cerialmaster.client.Config defaultCfg = new com.guicedee.activitymaster.cerialmaster.client.Config();
+            com.guicedee.activitymaster.cerialmaster.client.Config defaultCfg =
+                    new com.guicedee.activitymaster.cerialmaster.client.Config();
             maybeAttachTimedSender(connection, defaultCfg);
 
             log.trace("✅ Direct COM port connection ready for port {} and sender registered", comPort);
-            return Uni.createFrom()
-                    .item(connection);
+            return Uni.createFrom().item(connection);
         } catch (Throwable t) {
             log.error("❌ Failed to create direct COM port connection for {}: {}", comPort, t.getMessage(), t);
-            return Uni.createFrom()
-                    .failure(t);
+            return Uni.createFrom().failure(t);
         }
     }
 
     @Override
-    public Uni<ComPortConnection<?>> getScannerPortConnection(Mutiny.StatelessSession session, Integer comPort, IEnterprise<?, ?> enterprise) {
+    public Uni<ComPortConnection<?>> getScannerPortConnection(
+            Mutiny.StatelessSession session, Integer comPort, IEnterprise<?, ?> enterprise) {
         return getScannerPortConnection(session, comPort, enterprise, null);
     }
 
     @Override
-    public Uni<ComPortConnection<?>> getScannerPortConnection(Mutiny.StatelessSession session, Integer comPort, IEnterprise<?, ?> enterprise, com.guicedee.activitymaster.cerialmaster.client.Config timedConfig) {
+    public Uni<ComPortConnection<?>> getScannerPortConnection(
+            Mutiny.StatelessSession session,
+            Integer comPort,
+            IEnterprise<?, ?> enterprise,
+            com.guicedee.activitymaster.cerialmaster.client.Config timedConfig) {
         // REST-based — session is not used
         return findComPortConnection(session, ComPortConnection.getOrCreate(comPort, ComPortType.Scanner), null)
-                .onItem().invoke(connection -> maybeAttachTimedSender(connection, timedConfig))
-                .onFailure().invoke(error -> log.error("❌ Failed to get scanner port connection for port {}: {}", comPort, error.getMessage(), error));
+                .onItem()
+                .invoke(connection -> maybeAttachTimedSender(connection, timedConfig))
+                .onFailure()
+                .invoke(error -> log.error(
+                        "❌ Failed to get scanner port connection for port {}: {}", comPort, error.getMessage(), error));
     }
 
     private static ArrayList<String> comStrings = new ArrayList<>();
 
-    private void maybeAttachTimedSender(ComPortConnection<?> connection, com.guicedee.activitymaster.cerialmaster.client.Config cfg) {
-        //we don't start any sender or sending mechanism for the scanner com port type
-        if (cfg == null || connection == null || connection.getComPort() == null || connection.getComPortType() == null || connection.getComPortType() == ComPortType.Scanner) {
+    private void maybeAttachTimedSender(
+            ComPortConnection<?> connection, com.guicedee.activitymaster.cerialmaster.client.Config cfg) {
+        // we don't start any sender or sending mechanism for the scanner com port type
+        if (cfg == null
+                || connection == null
+                || connection.getComPort() == null
+                || connection.getComPortType() == null
+                || connection.getComPortType() == ComPortType.Scanner) {
             return;
         }
         var sender = connection.getOrCreateTimedSender(cfg);
@@ -337,7 +411,6 @@ public class CerialMasterService implements ICerialMasterService<CerialMasterSer
                 .invoke(error -> log.error("❌ Failed to list COM ports: {}", error.getMessage(), error));
     }
 
-
     @Override
     public Uni<List<String>> listRegisteredComPorts(Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise) {
         log.trace("🔍 Listing registered COM ports via REST");
@@ -350,11 +423,13 @@ public class CerialMasterService implements ICerialMasterService<CerialMasterSer
         searchDto.classificationValue = null;
         searchDto.includes = List.of(ResourceItemDataIncludes.Classifications);
 
-        return restClients.searchResourceItems(CerialMasterSystemName, searchDto)
+        return restClients
+                .searchResourceItems(CerialMasterSystemName, searchDto)
                 .onItem()
                 .invoke(items -> log.trace("✅ Found {} registered COM port resources via REST", items.size()))
                 .onFailure()
-                .invoke(error -> log.error("❌ Failed to find registered COM ports via REST: {}", error.getMessage(), error))
+                .invoke(error ->
+                        log.error("❌ Failed to find registered COM ports via REST: {}", error.getMessage(), error))
                 .chain(resourceItems -> {
                     List<String> portNames = new ArrayList<>();
                     for (var item : resourceItems) {
@@ -370,21 +445,20 @@ public class CerialMasterService implements ICerialMasterService<CerialMasterSer
                     }
                     portNames.sort(String::compareTo);
                     log.debug("📤 Returning {} registered COM ports: {}", portNames.size(), portNames);
-                    return Uni.createFrom()
-                            .item((List<String>) portNames);
+                    return Uni.createFrom().item((List<String>) portNames);
                 });
     }
 
     @Override
     public Uni<List<String>> listAvailableComPorts(Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise) {
         return listComPorts()
-                .chain(allPorts -> listRegisteredComPorts(session, enterprise)
-                        .chain(registeredPorts -> {
-                            List<String> availablePorts = new ArrayList<>(allPorts);
-                            availablePorts.removeAll(registeredPorts);
-                            return Uni.createFrom().item((List<String>) availablePorts);
-                        }))
-                .onFailure().invoke(error -> log.error("❌ Failed to list available COM ports: {}", error.getMessage(), error));
+                .chain(allPorts -> listRegisteredComPorts(session, enterprise).chain(registeredPorts -> {
+                    List<String> availablePorts = new ArrayList<>(allPorts);
+                    availablePorts.removeAll(registeredPorts);
+                    return Uni.createFrom().item((List<String>) availablePorts);
+                }))
+                .onFailure()
+                .invoke(error -> log.error("❌ Failed to list available COM ports: {}", error.getMessage(), error));
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -392,18 +466,29 @@ public class CerialMasterService implements ICerialMasterService<CerialMasterSer
     // ---------------------------------------------------------------------------------------------
 
     @Override
-    public Uni<CerialComPort> findComPortDetailed(Mutiny.StatelessSession session, Integer comPort, ISystems<?, ?> system, java.util.UUID... identityToken) {
+    public Uni<CerialComPort> findComPortDetailed(
+            Mutiny.StatelessSession session, Integer comPort, ISystems<?, ?> system, java.util.UUID... identityToken) {
         log.trace("🔍 (stateless) Hydrating CerialComPort DTO for port {} from the warehouse", comPort);
-        return resourceItemService.findByClassification(session, SerialConnectionPort.toString(),
-                        ComPortNumber.toString(), String.valueOf(comPort), system, identityToken)
+        return resourceItemService
+                .findByClassification(
+                        session,
+                        SerialConnectionPort.toString(),
+                        ComPortNumber.toString(),
+                        String.valueOf(comPort),
+                        system,
+                        identityToken)
                 .chain(item -> hydrateComPort(session, item, system, identityToken))
-                .onFailure().invoke(error -> log.error("❌ (stateless) Failed to hydrate COM port {}: {}", comPort, error.getMessage(), error));
+                .onFailure()
+                .invoke(error -> log.error(
+                        "❌ (stateless) Failed to hydrate COM port {}: {}", comPort, error.getMessage(), error));
     }
 
     @Override
-    public Uni<List<CerialComPort>> listComPortsDetailed(Mutiny.StatelessSession session, ISystems<?, ?> system, java.util.UUID... identityToken) {
+    public Uni<List<CerialComPort>> listComPortsDetailed(
+            Mutiny.StatelessSession session, ISystems<?, ?> system, java.util.UUID... identityToken) {
         log.trace("🔍 (stateless) Listing all registered COM ports as CerialComPort DTOs from the warehouse");
-        return resourceItemService.findByResourceItemType(session, SerialConnectionPort.toString(), system, identityToken)
+        return resourceItemService
+                .findByResourceItemType(session, SerialConnectionPort.toString(), system, identityToken)
                 .chain(items -> {
                     List<CerialComPort> results = new ArrayList<>();
                     Uni<Void> chain = Uni.createFrom().voidItem();
@@ -414,13 +499,18 @@ public class CerialMasterService implements ICerialMasterService<CerialMasterSer
                     }
                     return chain.replaceWith(results);
                 })
-                .onFailure().invoke(error -> log.error("❌ (stateless) Failed to list COM ports: {}", error.getMessage(), error));
+                .onFailure()
+                .invoke(error -> log.error("❌ (stateless) Failed to list COM ports: {}", error.getMessage(), error));
     }
 
     /**
      * Stateless variant of {@link #hydrateComPort(Mutiny.StatelessSession, IResourceItem, ISystems, java.util.UUID...)}.
      */
-    private Uni<CerialComPort> hydrateComPort(Mutiny.StatelessSession session, IResourceItem<?, ?> item, ISystems<?, ?> system, java.util.UUID... identityToken) {
+    private Uni<CerialComPort> hydrateComPort(
+            Mutiny.StatelessSession session,
+            IResourceItem<?, ?> item,
+            ISystems<?, ?> system,
+            java.util.UUID... identityToken) {
         CerialComPort dto = new CerialComPort();
         dto.setResourceItemId(item.getId());
         return item.findClassificationValues(session, system, identityToken)
@@ -453,7 +543,6 @@ public class CerialMasterService implements ICerialMasterService<CerialMasterSer
         return CerialMasterSystemName;
     }
 
-
     private static Integer parseInteger(String value) {
         if (value == null || value.isBlank()) {
             return null;
@@ -464,5 +553,4 @@ public class CerialMasterService implements ICerialMasterService<CerialMasterSer
             return null;
         }
     }
-
 }

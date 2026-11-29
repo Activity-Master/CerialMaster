@@ -49,13 +49,18 @@ public class MultiTimedComPortSenderCompleteByIdTest {
         var statusSub = manager.status().subscribe().withSubscriber(AssertSubscriber.create(128));
         var progressSub = manager.messageProgress().subscribe().withSubscriber(AssertSubscriber.create(512));
 
-        // Obtain the per-port sender and PRE-REGISTER a completion Uni by id — we don't need to know the message content
+        // Obtain the per-port sender and PRE-REGISTER a completion Uni by id — we don't need to know the message
+        // content
         TimedComPortSender sender22 = manager.getOrCreateSender(22, baseCfg);
         var messageResultUni = sender22.onMessageResult(messageId);
 
         // Simulate an external receiver: when we see the message with id start, mark it completed
         manager.messageProgress().subscribe().with(mp -> {
-            if (mp != null && mp.progress != null && messageId.equals(mp.progress.id) && mp.progress.note != null && mp.progress.note.contains("Starting")) {
+            if (mp != null
+                    && mp.progress != null
+                    && messageId.equals(mp.progress.id)
+                    && mp.progress.note != null
+                    && mp.progress.note.contains("Starting")) {
                 // We only know the id; mark current message on this sender as completed
                 sender22.complete();
             }

@@ -16,6 +16,7 @@ public class MultiTimedComPortSenderSingletonTest {
 
         // New instances should not be the same as the singleton (backward compatibility retained)
         MultiTimedComPortSender c = new MultiTimedComPortSender();
-        assertNotSame(a, c, "Explicitly constructed instances are not the singleton; use getInstance/INSTANCE for singleton");
+        assertNotSame(
+                a, c, "Explicitly constructed instances are not the singleton; use getInstance/INSTANCE for singleton");
     }
 }

@@ -23,8 +23,10 @@ public class MultiTimedComPortSenderReturnSpecTest {
     public void complete_returnsOriginalSpec_byPort20() throws Exception {
         ICerialMasterService<?> svc = IGuiceContext.get(ICerialMasterService.class);
         try {
-            ComPortConnection<?> c20 = svc.getComPortConnectionDirect(20).await().atMost(Duration.ofSeconds(50));
-            c20.connect(); c20.disconnect();
+            ComPortConnection<?> c20 =
+                    svc.getComPortConnectionDirect(20).await().atMost(Duration.ofSeconds(50));
+            c20.connect();
+            c20.disconnect();
         } catch (Throwable t) {
             Assumptions.assumeTrue(false, "Serial not available or blocked in test environment: " + t.getMessage());
             return;
@@ -38,9 +40,12 @@ public class MultiTimedComPortSenderReturnSpecTest {
 
         // When it starts, call the API that returns the spec
         manager.messageProgress().subscribe().with(mp -> {
-            if (mp != null && Integer.valueOf(20).equals(mp.comPort)
-                    && mp.progress != null && spec.getId().equals(mp.progress.id)
-                    && mp.progress.note != null && mp.progress.note.contains("Starting")) {
+            if (mp != null
+                    && Integer.valueOf(20).equals(mp.comPort)
+                    && mp.progress != null
+                    && spec.getId().equals(mp.progress.id)
+                    && mp.progress.note != null
+                    && mp.progress.note.contains("Starting")) {
                 Optional<MessageSpec> ret = manager.markCompletedReturningSpec(20);
                 assertTrue(ret.isPresent(), "Expected returned spec present on completion");
                 assertEquals(spec.getId(), ret.get().getId());
@@ -62,8 +67,10 @@ public class MultiTimedComPortSenderReturnSpecTest {
     public void error_returnsOriginalSpec_byPort21() throws Exception {
         ICerialMasterService<?> svc = IGuiceContext.get(ICerialMasterService.class);
         try {
-            ComPortConnection<?> c21 = svc.getComPortConnectionDirect(21).await().atMost(Duration.ofSeconds(50));
-            c21.connect(); c21.disconnect();
+            ComPortConnection<?> c21 =
+                    svc.getComPortConnectionDirect(21).await().atMost(Duration.ofSeconds(50));
+            c21.connect();
+            c21.disconnect();
         } catch (Throwable t) {
             Assumptions.assumeTrue(false, "Serial not available or blocked in test environment: " + t.getMessage());
             return;
@@ -77,9 +84,12 @@ public class MultiTimedComPortSenderReturnSpecTest {
 
         // When it starts, call the API that returns the spec for error
         manager.messageProgress().subscribe().with(mp -> {
-            if (mp != null && Integer.valueOf(21).equals(mp.comPort)
-                    && mp.progress != null && spec.getId().equals(mp.progress.id)
-                    && mp.progress.note != null && mp.progress.note.contains("Starting")) {
+            if (mp != null
+                    && Integer.valueOf(21).equals(mp.comPort)
+                    && mp.progress != null
+                    && spec.getId().equals(mp.progress.id)
+                    && mp.progress.note != null
+                    && mp.progress.note.contains("Starting")) {
                 Optional<MessageSpec> ret = manager.markErroredReturningSpec(21, "Test error");
                 assertTrue(ret.isPresent(), "Expected returned spec present on error");
                 assertEquals(spec.getId(), ret.get().getId());

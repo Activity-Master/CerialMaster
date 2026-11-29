@@ -27,7 +27,8 @@ public class MultiTimedComPortSenderMarkByPortTest {
         ComPortConnection<?> c20;
         try {
             c20 = svc.getComPortConnectionDirect(20).await().atMost(Duration.ofSeconds(50));
-            c20.connect(); c20.disconnect();
+            c20.connect();
+            c20.disconnect();
         } catch (Throwable t) {
             Assumptions.assumeTrue(false, "Serial not available or blocked in test environment: " + t.getMessage());
             return;
@@ -45,7 +46,12 @@ public class MultiTimedComPortSenderMarkByPortTest {
 
         // When the message on COM20 starts, invoke the convenience API
         manager.messageProgress().subscribe().with(mp -> {
-            if (mp != null && Integer.valueOf(20).equals(mp.comPort) && mp.progress != null && mp.progress.id != null && mp.progress.note != null && mp.progress.note.contains("Starting")) {
+            if (mp != null
+                    && Integer.valueOf(20).equals(mp.comPort)
+                    && mp.progress != null
+                    && mp.progress.id != null
+                    && mp.progress.note != null
+                    && mp.progress.note.contains("Starting")) {
                 manager.markCompleted(20);
             }
         });
@@ -78,7 +84,8 @@ public class MultiTimedComPortSenderMarkByPortTest {
         ComPortConnection<?> c21;
         try {
             c21 = svc.getComPortConnectionDirect(21).await().atMost(Duration.ofSeconds(50));
-            c21.connect(); c21.disconnect();
+            c21.connect();
+            c21.disconnect();
         } catch (Throwable t) {
             Assumptions.assumeTrue(false, "Serial not available or blocked in test environment: " + t.getMessage());
             return;
@@ -96,7 +103,12 @@ public class MultiTimedComPortSenderMarkByPortTest {
 
         // When the message on COM21 starts, invoke the convenience API to error it
         manager.messageProgress().subscribe().with(mp -> {
-            if (mp != null && Integer.valueOf(21).equals(mp.comPort) && mp.progress != null && mp.progress.id != null && mp.progress.note != null && mp.progress.note.contains("Starting")) {
+            if (mp != null
+                    && Integer.valueOf(21).equals(mp.comPort)
+                    && mp.progress != null
+                    && mp.progress.id != null
+                    && mp.progress.note != null
+                    && mp.progress.note.contains("Starting")) {
                 manager.markErrored(21, "Test error");
             }
         });

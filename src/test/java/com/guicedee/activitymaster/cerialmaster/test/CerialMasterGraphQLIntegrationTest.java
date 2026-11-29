@@ -89,18 +89,25 @@ public class CerialMasterGraphQLIntegrationTest {
      * Creates and starts the enterprise (which registers all systems, including CerialMaster).
      */
     private void bootstrapEnterprise() {
-        sessionFactory.withStatelessSession(session -> session.withTransaction(tx -> {
-            IEnterpriseService<?> enterpriseService = IGuiceContext.get(IEnterpriseService.class);
-            return enterpriseService.getEnterprise(session, ENTERPRISE)
-                    .onFailure().recoverWithUni(t -> {
-                        var ent = enterpriseService.get();
-                        ent.setName(ENTERPRISE);
-                        ent.setDescription("Cerial GraphQL integration-test enterprise");
-                        return enterpriseService.createNewEnterprise(session, ent)
-                                .chain(e -> enterpriseService.startNewEnterprise(session, ENTERPRISE, "admin", "adminadmin!@"));
-                    })
-                    .replaceWith(Uni.createFrom().voidItem());
-        })).await().atMost(Duration.ofMinutes(3));
+        sessionFactory
+                .withStatelessSession(session -> session.withTransaction(tx -> {
+                    IEnterpriseService<?> enterpriseService = IGuiceContext.get(IEnterpriseService.class);
+                    return enterpriseService
+                            .getEnterprise(session, ENTERPRISE)
+                            .onFailure()
+                            .recoverWithUni(t -> {
+                                var ent = enterpriseService.get();
+                                ent.setName(ENTERPRISE);
+                                ent.setDescription("Cerial GraphQL integration-test enterprise");
+                                return enterpriseService
+                                        .createNewEnterprise(session, ent)
+                                        .chain(e -> enterpriseService.startNewEnterprise(
+                                                session, ENTERPRISE, "admin", "adminadmin!@"));
+                            })
+                            .replaceWith(Uni.createFrom().voidItem());
+                }))
+                .await()
+                .atMost(Duration.ofMinutes(3));
     }
 
     /**
@@ -108,10 +115,12 @@ public class CerialMasterGraphQLIntegrationTest {
      */
     private void installEnterpriseUpdates() {
         IEnterpriseService<?> enterpriseService = IGuiceContext.get(IEnterpriseService.class);
-        sessionFactory.withStatelessTransaction(session ->
-                enterpriseService.getEnterprise(session, ENTERPRISE)
-                        .chain(enterprise -> enterpriseService.loadUpdates(session, enterprise))
-        ).await().atMost(Duration.ofMinutes(5));
+        sessionFactory
+                .withStatelessTransaction(session -> enterpriseService
+                        .getEnterprise(session, ENTERPRISE)
+                        .chain(enterprise -> enterpriseService.loadUpdates(session, enterprise)))
+                .await()
+                .atMost(Duration.ofMinutes(5));
     }
 
     /**
@@ -119,23 +128,70 @@ public class CerialMasterGraphQLIntegrationTest {
      */
     private void createTestComPort() {
         SessionUtils.withActivityMaster(ENTERPRISE, SYSTEM, tuple -> {
-            Mutiny.StatelessSession session = tuple.getItem1();
-            ISystems<?, ?> system = tuple.getItem3();
-            var token = tuple.getItem4();
-            IResourceItemService<?> resourceItemService = IGuiceContext.get(IResourceItemService.class);
+                    Mutiny.StatelessSession session = tuple.getItem1();
+                    ISystems<?, ?> system = tuple.getItem3();
+                    var token = tuple.getItem4();
+                    IResourceItemService<?> resourceItemService = IGuiceContext.get(IResourceItemService.class);
 
-            return resourceItemService.create(session, CerialResourceItemTypes.SerialConnectionPort.toString(),
-                            String.valueOf(COM_PORT), system, token)
-                    .chain(item -> item.addClassification(session, CerialMasterClassifications.ComPortNumber.toString(), String.valueOf(COM_PORT), system, token)
-                            .chain(() -> item.addClassification(session, CerialMasterClassifications.ComPortDeviceType.toString(), DEVICE_TYPE, system, token))
-                            .chain(() -> item.addClassification(session, CerialMasterClassifications.ComPortStatus.toString(), STATUS, system, token))
-                            .chain(() -> item.addClassification(session, CerialMasterClassifications.BaudRate.toString(), String.valueOf(BAUD_RATE), system, token))
-                            .chain(() -> item.addClassification(session, CerialMasterClassifications.BufferSize.toString(), String.valueOf(BUFFER_SIZE), system, token))
-                            .chain(() -> item.addClassification(session, CerialMasterClassifications.DataBits.toString(), String.valueOf(DATA_BITS), system, token))
-                            .chain(() -> item.addClassification(session, CerialMasterClassifications.StopBits.toString(), String.valueOf(STOP_BITS), system, token))
-                            .chain(() -> item.addClassification(session, CerialMasterClassifications.Parity.toString(), String.valueOf(PARITY), system, token))
-                            .replaceWith(item));
-        }).await().atMost(Duration.ofMinutes(2));
+                    return resourceItemService
+                            .create(
+                                    session,
+                                    CerialResourceItemTypes.SerialConnectionPort.toString(),
+                                    String.valueOf(COM_PORT),
+                                    system,
+                                    token)
+                            .chain(item -> item.addClassification(
+                                            session,
+                                            CerialMasterClassifications.ComPortNumber.toString(),
+                                            String.valueOf(COM_PORT),
+                                            system,
+                                            token)
+                                    .chain(() -> item.addClassification(
+                                            session,
+                                            CerialMasterClassifications.ComPortDeviceType.toString(),
+                                            DEVICE_TYPE,
+                                            system,
+                                            token))
+                                    .chain(() -> item.addClassification(
+                                            session,
+                                            CerialMasterClassifications.ComPortStatus.toString(),
+                                            STATUS,
+                                            system,
+                                            token))
+                                    .chain(() -> item.addClassification(
+                                            session,
+                                            CerialMasterClassifications.BaudRate.toString(),
+                                            String.valueOf(BAUD_RATE),
+                                            system,
+                                            token))
+                                    .chain(() -> item.addClassification(
+                                            session,
+                                            CerialMasterClassifications.BufferSize.toString(),
+                                            String.valueOf(BUFFER_SIZE),
+                                            system,
+                                            token))
+                                    .chain(() -> item.addClassification(
+                                            session,
+                                            CerialMasterClassifications.DataBits.toString(),
+                                            String.valueOf(DATA_BITS),
+                                            system,
+                                            token))
+                                    .chain(() -> item.addClassification(
+                                            session,
+                                            CerialMasterClassifications.StopBits.toString(),
+                                            String.valueOf(STOP_BITS),
+                                            system,
+                                            token))
+                                    .chain(() -> item.addClassification(
+                                            session,
+                                            CerialMasterClassifications.Parity.toString(),
+                                            String.valueOf(PARITY),
+                                            system,
+                                            token))
+                                    .replaceWith(item));
+                })
+                .await()
+                .atMost(Duration.ofMinutes(2));
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -143,20 +199,19 @@ public class CerialMasterGraphQLIntegrationTest {
     @Test
     @Order(1)
     public void cerialComPortQueryReturnsStronglyTypedComPort() {
-        String document =
-                "query Port($e: String!, $s: String!, $p: Int!) {\n"
-                        + "    cerialComPort(enterprise: $e, system: $s, comPort: $p) {\n"
-                        + "        resourceItemId\n"
-                        + "        comPort\n"
-                        + "        deviceType\n"
-                        + "        status\n"
-                        + "        baudRate\n"
-                        + "        bufferSize\n"
-                        + "        dataBits\n"
-                        + "        stopBits\n"
-                        + "        parity\n"
-                        + "    }\n"
-                        + "}\n";
+        String document = "query Port($e: String!, $s: String!, $p: Int!) {\n"
+                + "    cerialComPort(enterprise: $e, system: $s, comPort: $p) {\n"
+                + "        resourceItemId\n"
+                + "        comPort\n"
+                + "        deviceType\n"
+                + "        status\n"
+                + "        baudRate\n"
+                + "        bufferSize\n"
+                + "        dataBits\n"
+                + "        stopBits\n"
+                + "        parity\n"
+                + "    }\n"
+                + "}\n";
 
         ExecutionInput input = ExecutionInput.newExecutionInput()
                 .query(document)
@@ -192,13 +247,12 @@ public class CerialMasterGraphQLIntegrationTest {
     @Test
     @Order(2)
     public void cerialComPortsQueryReturnsList() {
-        String document =
-                "query Ports($e: String!, $s: String!) {\n"
-                        + "    cerialComPorts(enterprise: $e, system: $s) {\n"
-                        + "        comPort\n"
-                        + "        deviceType\n"
-                        + "    }\n"
-                        + "}\n";
+        String document = "query Ports($e: String!, $s: String!) {\n"
+                + "    cerialComPorts(enterprise: $e, system: $s) {\n"
+                + "        comPort\n"
+                + "        deviceType\n"
+                + "    }\n"
+                + "}\n";
 
         ExecutionInput input = ExecutionInput.newExecutionInput()
                 .query(document)
@@ -219,7 +273,8 @@ public class CerialMasterGraphQLIntegrationTest {
         List<Map<String, Object>> ports = (List<Map<String, Object>>) data.get("cerialComPorts");
         assertNotNull(ports, "cerialComPorts should resolve a list");
         assertFalse(ports.isEmpty(), "At least one COM port should be returned");
-        assertTrue(ports.stream().anyMatch(p -> ((Number) p.get("comPort")).intValue() == COM_PORT),
+        assertTrue(
+                ports.stream().anyMatch(p -> ((Number) p.get("comPort")).intValue() == COM_PORT),
                 "The seeded COM port should be present in the list");
     }
 
@@ -227,8 +282,8 @@ public class CerialMasterGraphQLIntegrationTest {
     @Order(3)
     public void cerialRestServiceReturnsStronglyTypedComPort() {
         CerialMasterRestService restService = IGuiceContext.get(CerialMasterRestService.class);
-        CerialComPort port = restService.findComPort(ENTERPRISE, SYSTEM, COM_PORT)
-                .await().atMost(Duration.ofMinutes(2));
+        CerialComPort port =
+                restService.findComPort(ENTERPRISE, SYSTEM, COM_PORT).await().atMost(Duration.ofMinutes(2));
 
         assertNotNull(port, "REST resource should resolve the COM port DTO");
         assertNotNull(port.getResourceItemId(), "resourceItemId should be populated from the warehouse row");
@@ -247,8 +302,11 @@ public class CerialMasterGraphQLIntegrationTest {
     public void persistedDataMatchesWhatWasStoredOnActivityMaster() {
         ICerialMasterService<?> cerialMasterService = IGuiceContext.get(ICerialMasterService.class);
         CerialComPort persisted = SessionUtils.<CerialComPort>withActivityMaster(ENTERPRISE, SYSTEM, tuple -> {
-            return cerialMasterService.findComPortDetailed(tuple.getItem1(), COM_PORT, tuple.getItem3(), tuple.getItem4());
-        }).await().atMost(Duration.ofMinutes(2));
+                    return cerialMasterService.findComPortDetailed(
+                            tuple.getItem1(), COM_PORT, tuple.getItem3(), tuple.getItem4());
+                })
+                .await()
+                .atMost(Duration.ofMinutes(2));
 
         assertNotNull(persisted, "The COM port must be persisted on ActivityMaster");
         assertNotNull(persisted.getResourceItemId());
@@ -266,8 +324,3 @@ public class CerialMasterGraphQLIntegrationTest {
         }
     }
 }
-
-
-
-
-

@@ -34,7 +34,8 @@ public class Pause5SecondsWaitsFiveSecondsTest {
         ICerialMasterService<?> svc = IGuiceContext.get(ICerialMasterService.class);
         int port = 23; // pick a stable test port
         try {
-            ComPortConnection<?> c = svc.getComPortConnectionDirect(port).await().atMost(Duration.ofSeconds(50));
+            ComPortConnection<?> c =
+                    svc.getComPortConnectionDirect(port).await().atMost(Duration.ofSeconds(50));
             c.connect();
             c.disconnect();
         } catch (Throwable t) {
@@ -66,7 +67,8 @@ public class Pause5SecondsWaitsFiveSecondsTest {
         assertFalse(gr.results.isEmpty());
         // With timeout=0 and no alwaysSucceed/external completion, terminal should be TimedOut
         TimedComPortSender.State term = gr.results.get(0).terminalState;
-        assertTrue(term == TimedComPortSender.State.TimedOut || term == TimedComPortSender.State.Completed,
+        assertTrue(
+                term == TimedComPortSender.State.TimedOut || term == TimedComPortSender.State.Completed,
                 "Terminal should be TimedOut (or Completed in rare environments); was " + term);
 
         // Verify aggregate finished
