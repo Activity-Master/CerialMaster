@@ -37,6 +37,6 @@ Trust boundaries
 
 Dependency map
 - Activity Master Core/Client: system discovery, tokens, resource/classification/events services.
-- GuicedEE Vert.x Persistence: Mutiny sessions and database connectivity.
+- Guiced Vert.x Persistence: Mutiny sessions and database connectivity.
 - jSerialComm / nrjavaserial: hardware enumeration and COM port handling.
 - Cerial Master Client: provides `ComPortConnection` domain projection and timed sender helpers.

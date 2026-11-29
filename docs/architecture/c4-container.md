@@ -5,7 +5,7 @@ Containers in this library-centric deployment.
 ```mermaid
 graph TD
   ClientApp[Cerial Client / Activity Master callers]
-  CerialMasterLib[Cerial Master Library (GuicedEE module)]
+  CerialMasterLib[Cerial Master Library (Guiced module)]
   ActivityMasterCore[Activity Master Core + FSDM Services]
   VertxPersistence[Vertx Persistence + Mutiny Sessions]
   Postgres[PostgreSQL]

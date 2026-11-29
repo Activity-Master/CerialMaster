@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Validates that the optional cerial module contributes its {@code CerialMasterRestService} surface to
- * the merged OpenAPI 3.1 document produced by the GuicedEE OpenAPI scanner.
+ * the merged OpenAPI 3.1 document produced by the Guiced OpenAPI scanner.
  *
  * <p>The cerial module is discovered purely by being on the class/module path. Once present, the
  * scanner must merge its Swagger-annotated COM-port endpoints — grouped under the
@@ -50,7 +50,7 @@ public class TestCerialMasterOpenApi
         IGuiceContext.instance();
 
         openAPI = IGuiceContext.get(OpenAPI.class);
-        assertNotNull(openAPI, "The merged OpenAPI model should be provided by the GuicedEE OpenAPI module");
+        assertNotNull(openAPI, "The merged OpenAPI model should be provided by the Guiced OpenAPI module");
     }
 
     @Test
